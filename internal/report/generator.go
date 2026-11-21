@@ -39,6 +39,7 @@ type Generator struct {
 
 // VIXData holds the VIX index data for display at the top of the report.
 type VIXData struct {
+	Above25       bool
 	Price         string
 	ChangePercent float64
 	Change        string
@@ -233,6 +234,8 @@ func NewVIXData(price, changePercent float64) *VIXData {
 	switch {
 	case price >= 30:
 		level, levelClass = "Stress", "vix-extreme"
+	case price > 25:
+		level, levelClass = "Elevated", "vix-high"
 	case price >= 15:
 		level, levelClass = "Normal", "vix-moderate"
 	default:
@@ -240,6 +243,7 @@ func NewVIXData(price, changePercent float64) *VIXData {
 	}
 
 	return &VIXData{
+		Above25:       price > 25,
 		Price:         fmt.Sprintf("%.2f", price),
 		ChangePercent: changePercent,
 		Change:        fmt.Sprintf("%+.2f%%", changePercent),

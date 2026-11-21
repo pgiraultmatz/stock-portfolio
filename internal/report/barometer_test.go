@@ -28,6 +28,40 @@ func TestVIXAppearsOnlyInBarometer(t *testing.T) {
 	}
 }
 
+func TestVIXAlertAboveSynthesis(t *testing.T) {
+	g, err := NewGenerator(nil, nil, nil, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	g.MarketContext = barometer.EvaluateContext(nil, nil, nil, time.Now())
+	for _, tc := range []struct {
+		vix   *VIXData
+		alert bool
+	}{
+		{nil, false},
+		{NewVIXData(24.99, 2), false},
+		{NewVIXData(25, 2), false},
+		{NewVIXData(25.01, -2), true},
+		{NewVIXData(32, 2), true},
+	} {
+		content, err := g.GenerateWithAI(nil, nil, "", tc.vix, []EconomicEventData{{Name: "CPI US"}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		alert := strings.Index(content, `aria-label="Alerte VIX"`)
+		if (alert >= 0) != tc.alert {
+			t.Fatalf("unexpected alert for %+v", tc.vix)
+		}
+		if tc.alert {
+			summary := strings.Index(content, `aria-label="Synthèse du contexte de marché"`)
+			calendar := strings.Index(content, `class="calendar-section"`)
+			if alert >= summary || summary >= calendar || !strings.Contains(content[alert:summary], tc.vix.Price+" points") {
+				t.Fatalf("alert misplaced or missing VIX value for %+v", tc.vix)
+			}
+		}
+	}
+}
+
 func TestSupplementalContextRendering(t *testing.T) {
 	g, err := NewGenerator(nil, nil, nil, nil)
 	if err != nil {

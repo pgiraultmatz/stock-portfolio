@@ -145,6 +145,12 @@ td{padding:8px 14px;vertical-align:middle;border-bottom:1px solid #eaecef}
         </section>
         {{end}}
 
+        {{with .VIX}}{{if .Above25}}
+        <section aria-label="Alerte VIX" style="padding:8px 16px;background:#fff1f2;color:#a31927;border-left:3px solid #c52234;font-size:13px;line-height:1.4">
+            <strong>VIX · {{.Price}} points</strong> — Bonne fenêtre pour investir progressivement sur le S&amp;P 500.
+        </section>
+        {{end}}{{end}}
+
         {{with .MarketContext}}
         <section class="market-barometer market-context" aria-label="Synthèse du contexte de marché">
             <table class="barometer-heading" role="presentation"><tr><td><h2>Synthèse</h2></td></tr></table>
@@ -157,6 +163,7 @@ td{padding:8px 14px;vertical-align:middle;border-bottom:1px solid #eaecef}
             <p class="barometer-conclusion"><strong>Conclusion :</strong> {{.Conclusion}}</p>
         </section>
         {{end}}
+
 
         {{if or .EarningsCalendar .EconomicEvents}}
         <div class="calendar-section">
