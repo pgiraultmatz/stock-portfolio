@@ -629,6 +629,7 @@ func runFullReport(ctx context.Context, cfg *config.Config, outputPath, promptOu
 		etfSeries[stock.Ticker] = report.ETFSeries{
 			Daily:            decisionData.Daily[stock.Ticker].Candles,
 			Weekly:           decisionData.Weekly[stock.Ticker].Candles,
+			DailyTimezone:    decisionData.Daily[stock.Ticker].Timezone,
 			WeeklyTimezone:   decisionData.Weekly[stock.Ticker].Timezone,
 			WeeklySessionEnd: decisionData.Weekly[stock.Ticker].SessionEnd,
 		}

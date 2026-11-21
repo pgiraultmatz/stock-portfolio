@@ -221,9 +221,9 @@ td{padding:8px 14px;vertical-align:middle;border-bottom:1px solid #eaecef}
         {{if .ETFOverview}}
         <section class="portfolio-news" aria-label="Vue sectorielle ETFs">
             <h2>📊 ETFs — Rotation sectorielle <span class="news-meta">{{len .ETFOverview}} tickers</span></h2>
-            <p class="news-meta">Tri par RSI weekly décroissant · RSI 14 · Daily : dernière séance disponible, éventuellement en cours · Weekly : dernière semaine terminée, comparée à la précédente. Divergences : daily sur 7 jours, weekly sur la dernière bougie, éventuellement en cours.</p>
+            <p class="news-meta">La variation sur 7 jours compare le dernier cours disponible (séance en cours comprise) à la clôture du même jour la semaine précédente, ou de la séance précédente si cette clôture manque. Tri par RSI 14 de la dernière semaine terminée, du plus élevé au plus bas. Divergences daily sur 7 jours et weekly sur la dernière bougie, éventuellement en cours.</p>
             <table class="etf-table">
-                <thead><tr><th>ETF / Secteur</th><th>Divergence</th><th>Daily</th><th>RSI daily</th><th>Weekly</th><th>RSI weekly</th><th>État</th></tr></thead>
+                <thead><tr><th>ETF / Secteur</th><th>Divergence</th><th>Daily</th><th>RSI daily</th><th>Variation sur 7 jours</th><th>RSI weekly</th><th>État</th></tr></thead>
                 <tbody>
                 {{range .ETFOverview}}
                 <tr>
@@ -231,7 +231,7 @@ td{padding:8px 14px;vertical-align:middle;border-bottom:1px solid #eaecef}
                     <td>{{range .Divergences}}<div class="{{.Class}}"><strong>{{.Period}} · {{.Kind}} RSI</strong><span class="barometer-detail">{{.Dates}}</span></div>{{else}}<span class="neutral">—</span>{{end}}</td>
                     <td><strong class="{{.Daily.ChangeClass}}">{{.Daily.Change}}</strong>{{if .Daily.Date}}<span class="barometer-detail">{{.Daily.Date}}</span>{{end}}</td>
                     <td><span class="{{.Daily.RSIClass}}">{{.Daily.RSI}}</span></td>
-                    <td><strong class="{{.Weekly.ChangeClass}}">{{.Weekly.Change}}</strong>{{if .Weekly.Date}}<span class="barometer-detail">{{.Weekly.Date}}</span>{{end}}</td>
+                    <td><strong class="{{.RollingWeek.ChangeClass}}">{{.RollingWeek.Change}}</strong>{{if .RollingWeek.Dates}}<span class="barometer-detail">{{.RollingWeek.Dates}}</span>{{end}}</td>
                     <td><span class="{{.Weekly.RSIClass}}">{{.Weekly.RSI}}</span></td>
                     <td><span class="{{.StateClass}}">{{.State}}</span></td>
                 </tr>

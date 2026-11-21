@@ -1,6 +1,7 @@
 package report
 
 import (
+	"html"
 	"math"
 	"strings"
 	"testing"
@@ -105,23 +106,68 @@ func TestETFStatesAndRebound(t *testing.T) {
 	}
 }
 
-func TestETFWeeklyDateUsesExchangeTimezone(t *testing.T) {
+func TestETFRollingWeek(t *testing.T) {
 	loc, err := time.LoadLocation("Europe/Zurich")
 	if err != nil {
 		t.Fatal(err)
 	}
-	now := time.Date(2026, 11, 4, 12, 0, 0, 0, time.UTC)
-	// Yahoo's Swiss weekly candle starts Monday locally, Sunday in UTC.
-	weekly := []chartcalc.Candle{
-		{Time: time.Date(2026, 10, 19, 0, 0, 0, 0, loc).Unix(), Close: 100},
-		{Time: time.Date(2026, 10, 26, 0, 0, 0, 0, loc).Unix(), Close: 110},
-		{Time: time.Date(2026, 11, 2, 0, 0, 0, 0, loc).Unix(), Close: 120},
+	// Daily timestamps at local midnight fall on the previous day in UTC.
+	// Wednesday's report may run before or after Wednesday's candle arrives.
+	now := time.Date(2026, 10, 28, 12, 0, 0, 0, loc)
+	bar := func(day int, close float64) chartcalc.Candle {
+		return chartcalc.Candle{Time: time.Date(2026, 10, day, 0, 0, 0, 0, loc).Unix(), Close: close}
 	}
-	rows := BuildETFOverview([]models.Stock{{Ticker: "WHEA.SW", Category: "ETFs"}}, map[string]ETFSeries{
-		"WHEA.SW": {Weekly: weekly, WeeklyTimezone: loc.String()},
-	}, now)
-	if rows[0].Weekly.Date != "Sem. du 26/10" || rows[0].Weekly.Change != "+10.00%" || rows[0].Daily.Change != "Indisponible" {
-		t.Fatalf("weekly date or independent daily availability incorrect: %+v", rows[0])
+	for _, tc := range []struct {
+		name          string
+		daily         []chartcalc.Candle
+		change, dates string
+	}{
+		{"Wednesday to Wednesday across DST", []chartcalc.Candle{bar(20, 150), bar(21, 100), bar(22, 90), bar(27, 105), bar(28, 110)}, "+10.00%", "21/10 → 28/10"},
+		{"holiday on reference day", []chartcalc.Candle{bar(20, 125), bar(22, 90), bar(28, 100)}, "-20.00%", "20/10 → 28/10"},
+		{"latest available Tuesday", []chartcalc.Candle{bar(20, 100), bar(21, 120), bar(27, 125)}, "+25.00%", "20/10 → 27/10"},
+		{"short history", []chartcalc.Candle{bar(22, 90), bar(28, 110)}, "Indisponible", ""},
+		{"outdated reference", []chartcalc.Candle{bar(14, 100), bar(28, 110)}, "Indisponible", ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			rows := BuildETFOverview([]models.Stock{{Ticker: "WHEA.SW", Category: "ETFs"}}, map[string]ETFSeries{
+				"WHEA.SW": {Daily: tc.daily, DailyTimezone: loc.String()},
+			}, now)
+			if got := rows[0].RollingWeek; got.Dates != tc.dates || got.Change != tc.change {
+				t.Fatalf("got %+v, want %s %s", got, tc.change, tc.dates)
+			}
+		})
+	}
+}
+
+// Replay the QQQ row of the November 20 report before the US market opened.
+func TestETFQQQRollingReturnInDailyReport(t *testing.T) {
+	now := time.Date(2026, 11, 20, 12, 25, 0, 0, time.UTC)
+	bar := func(day int, close float64) chartcalc.Candle {
+		return chartcalc.Candle{Time: time.Date(2026, 11, day, 14, 30, 0, 0, time.UTC).Unix(), Close: close}
+	}
+	series := ETFSeries{
+		Daily:         []chartcalc.Candle{bar(12, 688.17), bar(13, 679.89), bar(16, 661.75), bar(17, 656.95), bar(18, 659.51), bar(19, 645.04)},
+		Weekly:        []chartcalc.Candle{bar(2, 656.10), bar(9, 679.89), bar(16, 645.04)},
+		DailyTimezone: "America/New_York", WeeklyTimezone: "America/New_York",
+	}
+	g, err := NewGenerator(nil, nil, nil, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	g.ETFOverview = BuildETFOverview([]models.Stock{{Ticker: "QQQ", Category: "ETFs"}}, map[string]ETFSeries{"QQQ": series}, now)
+	report, err := g.GenerateWithAI(nil, nil, "", nil, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	content := html.UnescapeString(report)
+	for _, cell := range []string{
+		`<th>Variation sur 7 jours</th>`,
+		`<strong class="negative">-2.19%</strong><span class="barometer-detail">19/11</span>`,
+		`<strong class="negative">-6.27%</strong><span class="barometer-detail">12/11 → 19/11</span>`,
+	} {
+		if !strings.Contains(content, cell) {
+			t.Errorf("QQQ report missing %s", cell)
+		}
 	}
 }
 
@@ -161,7 +207,7 @@ func TestETFOverviewSelectionOrderingAndTemplate(t *testing.T) {
 	if start < 0 || newsStart <= start || end <= newsStart {
 		t.Fatal("ETF section must precede portfolio news and crypto news")
 	}
-	for _, text := range []string{"Rotation sectorielle", "RSI daily", "RSI weekly", "État", "Sem. du 26/10", "Low &lt;ETF&gt;", "Indisponible"} {
+	for _, text := range []string{"Rotation sectorielle", "RSI daily", "RSI weekly", "État", "Variation sur 7 jours", "27/10 → 03/11", "Low &lt;ETF&gt;", "Indisponible"} {
 		if !strings.Contains(content[start:end], text) {
 			t.Errorf("missing %q", text)
 		}

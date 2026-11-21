@@ -154,15 +154,16 @@ company tickers beneath the sector label. Clicking the tickers opens the
 official State Street fund page. These static educational examples were verified
 on 2026-11-04; they are not a live ranking of holdings or additions to the watchlist.
 
-Columns show daily return and RSI(14), completed-week return and RSI(14), and a
-derived state. Rows sort by weekly RSI descending, with missing RSI last. Daily
-uses the latest available candle (possibly in progress). Weekly uses the last
-completed weekly candle against the preceding week's close, with its week date.
-The current week is excluded until Saturday in the exchange timezone, or Friday
-after the reported regular-session close when available. On a Friday holiday,
-it conservatively remains excluded until Saturday. Both weekly metrics use the
-same completed candle. Missing, stale or invalid series show `Indisponible`;
-RSI needs at least 15 closes, while a return can be shown with only two. Incomplete
+The daily and rolling seven-day returns both end at the latest available daily
+price, including a session in progress. The seven-day reference is the close on
+the same exchange-local weekday one week earlier. If that close is missing,
+the table uses the most recent earlier close within the preceding six calendar
+days and displays both actual dates. Missing or stale history shows `Indisponible`.
+
+Rows sort by weekly RSI(14) descending, with missing RSI last. Weekly RSI uses
+the last completed week. The current week qualifies from Saturday in the exchange
+timezone, or on Friday after the reported regular-session close when available.
+Daily and weekly RSI each require at least 15 closes. Incomplete
 ETF coverage is logged without dropping the affected instrument from the table.
 
 States, in precedence order: **Surchauffe** (both RSI > 70), **Tendu** (daily > 70),

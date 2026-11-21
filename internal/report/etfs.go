@@ -14,9 +14,9 @@ import (
 
 // ETFSeries reuses the decision histories without additional market requests.
 type ETFSeries struct {
-	Daily, Weekly    []chartcalc.Candle
-	WeeklyTimezone   string
-	WeeklySessionEnd time.Time
+	Daily, Weekly                 []chartcalc.Candle
+	DailyTimezone, WeeklyTimezone string
+	WeeklySessionEnd              time.Time
 }
 
 type ETFPeriodData struct {
@@ -27,11 +27,16 @@ type ETFPeriodData struct {
 	rebounding          bool
 }
 
+type ETFReturnData struct {
+	Change, ChangeClass, Dates string
+}
+
 type ETFRowData struct {
 	Ticker, Name          string
 	Sector                string
 	Examples, ExamplesURL string
 	Daily, Weekly         ETFPeriodData
+	RollingWeek           ETFReturnData
 	State, StateClass     string
 	Divergences           []ETFDivergence
 }
@@ -52,6 +57,16 @@ func BuildETFOverview(stocks []models.Stock, series map[string]ETFSeries, now ti
 		s := series[stock.Ticker]
 		weekly := completedETFWeeks(s, now)
 		row := ETFRowData{Ticker: stock.Ticker, Name: stock.Name, Sector: etfSector(stock), Daily: etfPeriod(s.Daily, now, 7), Weekly: etfPeriod(weekly, now, 14)}
+		loc, err := time.LoadLocation(s.DailyTimezone)
+		if err != nil {
+			loc = time.UTC
+		}
+		row.RollingWeek = ETFReturnData{Change: "Indisponible", ChangeClass: "neutral"}
+		if row.Daily.Date != "" {
+			lastDate := time.Unix(s.Daily[len(s.Daily)-1].Time, 0).In(loc)
+			row.Daily.Date = lastDate.Format("02/01")
+			row.RollingWeek = rollingETFWeek(s.Daily, lastDate, loc)
+		}
 		addDivergences := func(period string, alerts []divergencealerts.Alert) {
 			for _, alert := range alerts {
 				class := "negative"
@@ -65,18 +80,11 @@ func BuildETFOverview(stocks []models.Stock, series map[string]ETFSeries, now ti
 			addDivergences("D", divergencealerts.RecentDailyCandles(stock, s.Daily, now))
 		}
 		// Divergence uses the latest weekly candle, which may be in progress;
-		// performance and RSI above intentionally use completed weeks only.
+		// the weekly RSI used for ranking uses completed weeks.
 		if etfPeriod(s.Weekly, now, 14).rsi != nil && validETFDivergenceCandles(s.Weekly) {
 			addDivergences("W", divergencealerts.CheckCandles(stock, s.Weekly))
 		}
 		row.Examples, row.ExamplesURL = etfSectorExamples(stock.Ticker)
-		if row.Weekly.Date != "" {
-			loc, err := time.LoadLocation(s.WeeklyTimezone)
-			if err != nil {
-				loc = time.UTC
-			}
-			row.Weekly.Date = "Sem. du " + time.Unix(weekly[len(weekly)-1].Time, 0).In(loc).Format("02/01")
-		}
 		row.State, row.StateClass = etfState(row.Daily, row.Weekly)
 		rows = append(rows, row)
 	}
@@ -95,6 +103,36 @@ func BuildETFOverview(stocks []models.Stock, series map[string]ETFSeries, now ti
 		return rows[i].Ticker < rows[j].Ticker
 	})
 	return rows
+}
+
+// rollingETFWeek uses validated daily candles and compares exchange-local dates,
+// including across changes to daylight saving time.
+func rollingETFWeek(daily []chartcalc.Candle, lastDate time.Time, loc *time.Location) ETFReturnData {
+	target := lastDate.AddDate(0, 0, -7)
+	dayAfter := time.Date(target.Year(), target.Month(), target.Day()+1, 0, 0, 0, 0, loc)
+	i := sort.Search(len(daily), func(i int) bool { return daily[i].Time >= dayAfter.Unix() }) - 1
+	if i >= 0 {
+		base := time.Unix(daily[i].Time, 0).In(loc)
+		// A full week without a reference session indicates a gap in coverage.
+		if !base.Before(dayAfter.AddDate(0, 0, -7)) {
+			change := (daily[len(daily)-1].Close/daily[i].Close - 1) * 100
+			if !math.IsInf(change, 0) {
+				return ETFReturnData{fmt.Sprintf("%+.2f%%", change), etfChangeClass(change), base.Format("02/01") + " → " + lastDate.Format("02/01")}
+			}
+		}
+	}
+	return ETFReturnData{Change: "Indisponible", ChangeClass: "neutral"}
+}
+
+func etfChangeClass(change float64) string {
+	switch {
+	case change > 0:
+		return "positive"
+	case change < 0:
+		return "negative"
+	default:
+		return "neutral"
+	}
 }
 
 func validETFDivergenceCandles(c []chartcalc.Candle) bool {
@@ -182,11 +220,7 @@ func etfPeriod(candles []chartcalc.Candle, now time.Time, maxAgeDays int) ETFPer
 	if !math.IsNaN(change) && !math.IsInf(change, 0) {
 		p.change = &change
 		p.Change = fmt.Sprintf("%+.2f%%", change)
-		if change > 0 {
-			p.ChangeClass = "positive"
-		} else if change < 0 {
-			p.ChangeClass = "negative"
-		}
+		p.ChangeClass = etfChangeClass(change)
 	}
 	points := chartcalc.CalcRSI14(candles)
 	if len(points) == 0 {
