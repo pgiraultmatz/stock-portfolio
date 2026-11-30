@@ -70,7 +70,11 @@ func EvaluateContext(summary *Summary, quotes map[string]yahoo.MarketQuote, hist
 		if !q.AsOf.IsZero() {
 			f.AsOf = q.AsOf.In(loc).Format("02/01 15:04 MST")
 		}
-		if ok && usable(q, instrument.ticker, now) {
+		available := ok && usable(q, instrument.ticker, now)
+		if !available && instrument.ticker == "SOXX" {
+			available = confirmedPremarketClose(q, history, now)
+		}
+		if available {
 			b = neutralBias()
 			d := direction(q.ChangePercent(), .1, .25)
 			if d > 0 {
@@ -112,6 +116,28 @@ func EvaluateContext(summary *Summary, quotes map[string]yahoo.MarketQuote, hist
 	c.Monthly.Bias = c.Monthly.Instruments[0].Bias
 	c.Conclusion = conclusion(c)
 	return c
+}
+
+// Before the open, daily bars can confirm a prior close even across a
+// holiday or shortened session. Both histories exclude today's session.
+func confirmedPremarketClose(q yahoo.MarketQuote, history map[string][]yahoo.DailyBar, now time.Time) bool {
+	if now.Weekday() == time.Saturday || now.Weekday() == time.Sunday || now.Hour()*60+now.Minute() >= 9*60+30 {
+		return false
+	}
+	soxx, nasdaq := history["SOXX"], history["^NDX"]
+	if len(soxx) == 0 || len(nasdaq) == 0 || !validPrice(q.Price) || !validPrice(q.PreviousClose) {
+		return false
+	}
+	last := soxx[len(soxx)-1]
+	today := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, now.Location())
+	// Four calendar days cover a three-day weekend.
+	if !last.Date.Before(today) || last.Date.Before(today.AddDate(0, 0, -4)) || !validPrice(last.Close) {
+		return false
+	}
+	session := last.Date.In(now.Location()).Format(time.DateOnly)
+	return q.AsOf.In(now.Location()).Format(time.DateOnly) == session &&
+		nasdaq[len(nasdaq)-1].Date.In(now.Location()).Format(time.DateOnly) == session &&
+		math.Abs(last.Close-q.Price) < 0.005
 }
 
 func validPrice(v float64) bool {

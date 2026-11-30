@@ -62,6 +62,15 @@ func (data requiredMarketData) missing() []string {
 	}
 	if data.Context.Sector.Label == "Indisponible" {
 		missing = append(missing, "AI/Semis")
+		for _, factor := range data.Context.SectorFactors {
+			if factor.Value == "Indisponible" {
+				detail := factor.Name + ": " + factor.Observation
+				if factor.AsOf != "" {
+					detail += " (" + factor.AsOf + ")"
+				}
+				missing = append(missing, detail)
+			}
+		}
 	}
 	if data.Context.Weekday.Bias.Label == "Indisponible" {
 		missing = append(missing, "backtest du jour")
