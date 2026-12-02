@@ -209,3 +209,60 @@ func TestHistorySaveLoadAndInvalidBaselines(t *testing.T) {
 		}
 	}
 }
+
+func TestHeatingUpUniverseAndHistory(t *testing.T) {
+	watch := false
+	o := RankingOptions{Evaluations: map[string]models.Evaluation{}, Changes: map[string]ChangeSummary{}}
+	for _, row := range []struct {
+		ticker string
+		weekly float64
+	}{{"WULF", 27.37}, {"QBTS", 30.56}, {"BE", 45.3}, {"RGTI", 30.70}, {"BE", 45.3}, {"LIMIT", 30}, {"ALSO", 30}, {"BELOW", 29.99}} {
+		stock := models.Stock{Ticker: row.ticker, Name: "Watch <test>", InPortfolio: &watch}
+		if stock.Ticker == "BE" {
+			stock.InPortfolio = nil // Portfolio default
+		}
+		o.Stocks = append(o.Stocks, stock)
+		o.Changes[row.ticker] = ChangeSummary{HasWeeklyChange: true, WeeklyChange: row.weekly, HasDailyChange: true, DailyChange: -1}
+	}
+	o.Stocks = append(o.Stocks, models.Stock{Ticker: "NO_WEEK"})
+	o.Changes["NO_WEEK"] = ChangeSummary{WeeklyChange: 90}
+	render := func() string {
+		return GenerateMultiTimeframeReportWithChanges(nil, nil, nil, nil, 1.5, 3, nil, o.Changes, o)
+	}
+	result := render()
+	head, section, found := strings.Cut(result, "<h3>🔥 Ça chauffe</h3>")
+	section, _, ends := strings.Cut(section, "<h3>Opportunités en repli</h3>")
+	if !found || !ends || !strings.Contains(head, "Priorités à examiner") {
+		t.Fatal("missing or misplaced heating-up section")
+	}
+	next := section
+	for _, ticker := range strings.Fields("BE RGTI QBTS ALSO LIMIT") {
+		_, nextAfter, ok := strings.Cut(next, "<strong>"+ticker+" · W ")
+		if !ok {
+			t.Fatalf("missing or out of order: %s", ticker)
+		}
+		next = nextAfter
+	}
+	if strings.Count(section, "<li>") != 5 || strings.Count(section, "Prise partielle") != 1 || strings.Contains(section, "Nouveau") || !strings.Contains(section, "Watch &lt;test&gt;") || !strings.Contains(section, "-1.00%") {
+		t.Fatal(section)
+	}
+	o.Previous = SnapshotSections(o, "test")
+	if strings.Contains(render(), "Nouveau") {
+		t.Fatal("persistent entry marked new")
+	}
+	for ticker := range o.Changes {
+		delete(o.Changes, ticker)
+	}
+	if strings.Contains(render(), "Ça chauffe") {
+		t.Fatal("empty section rendered")
+	}
+	o.Previous = SnapshotSections(o, "test")
+	o.Changes["BE"] = ChangeSummary{HasWeeklyChange: true, WeeklyChange: 31}
+	if strings.Count(render(), "Nouveau") != 1 {
+		t.Fatal("returning entry not marked new")
+	}
+	delete(o.Previous.Sections, sectionHeatingUp)
+	if strings.Contains(render(), "Nouveau") {
+		t.Fatal("legacy baseline should not mark entries new")
+	}
+}

@@ -223,6 +223,7 @@ func writeTopSectionMulti(sb *strings.Builder, groups []multiTickerGroup, option
 	sb.WriteString("</td><td>")
 	writeTopList(sb, sells, "bearish")
 	sb.WriteString("</td></tr></table>\n")
+	writeHeatingUp(sb, options)
 }
 
 func writeTopList(sb *strings.Builder, picks []topPick, className string) {

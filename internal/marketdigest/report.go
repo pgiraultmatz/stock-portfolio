@@ -170,7 +170,11 @@ func GenerateMultiTimeframeReportWithChanges(dailyDivergences []divergencealerts
 		weeklyEMAThreshold,
 	))
 
-	writeTopSectionMulti(&sb, groups, rankingOptions(options))
+	opts := rankingOptions(options)
+	if changes != nil {
+		opts.Changes = changes
+	}
+	writeTopSectionMulti(&sb, groups, opts)
 	for _, category := range categories {
 		writeCategorySectionMulti(&sb, category)
 	}

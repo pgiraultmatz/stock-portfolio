@@ -12,6 +12,7 @@ import (
 const historyVersion = 1
 
 const (
+	sectionHeatingUp = "heating_up"
 	sectionBuys      = "buys"
 	sectionSells     = "sells"
 	sectionPullbacks = "pullbacks"
@@ -33,7 +34,7 @@ func SnapshotSections(options RankingOptions, scope string) *SectionHistory {
 	buys, sells, _ := rankEvaluations(options)
 	h := &SectionHistory{Version: historyVersion, Scope: scope, Sections: map[string][]string{}}
 	for name, picks := range map[string][]evaluationPick{
-		sectionBuys: buys, sectionSells: sells,
+		sectionBuys: buys, sectionSells: sells, sectionHeatingUp: rankHeatingUp(options),
 		sectionPullbacks: rankPullbacks(options), sectionReversals: rankReversals(options),
 	} {
 		h.Sections[name] = []string{}

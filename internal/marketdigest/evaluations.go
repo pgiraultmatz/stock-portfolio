@@ -3,6 +3,7 @@ package marketdigest
 import (
 	"fmt"
 	"html"
+	"math"
 	"sort"
 	"strings"
 
@@ -114,6 +115,47 @@ func rankPullbacks(options RankingOptions) []evaluationPick {
 	return picks[:min(limit, len(picks))]
 }
 
+func rankHeatingUp(options RankingOptions) []evaluationPick {
+	var picks []evaluationPick
+	seen := make(map[string]bool)
+	for _, stock := range options.Stocks {
+		change := options.Changes[stock.Ticker]
+		if seen[stock.Ticker] || !change.HasWeeklyChange || change.WeeklyChange < 30 || math.IsNaN(change.WeeklyChange) || math.IsInf(change.WeeklyChange, 0) {
+			continue
+		}
+		seen[stock.Ticker] = true
+		picks = append(picks, evaluationPick{stock: stock, changes: change})
+	}
+	sort.Slice(picks, func(i, j int) bool {
+		if picks[i].changes.WeeklyChange == picks[j].changes.WeeklyChange {
+			return picks[i].stock.Ticker < picks[j].stock.Ticker
+		}
+		return picks[i].changes.WeeklyChange > picks[j].changes.WeeklyChange
+	})
+	return picks
+}
+
+func writeHeatingUp(sb *strings.Builder, options RankingOptions) {
+	picks := rankHeatingUp(options)
+	if len(picks) == 0 {
+		return
+	}
+	sb.WriteString(`<h3>🔥 Ça chauffe</h3><p class="muted">Hausses de 30 % ou plus sur une semaine glissante.</p><ul class="signal-list">`)
+	for _, pick := range picks {
+		stock, change := pick.stock, pick.changes
+		fmt.Fprintf(sb, `<li><strong>%s · W %s</strong> · %s · D %s`, html.EscapeString(stock.Ticker),
+			formatChange(change.WeeklyChange, true), html.EscapeString(stock.Name), formatChange(change.DailyChange, change.HasDailyChange))
+		if options.Previous.isNew(sectionHeatingUp, stock.Ticker) {
+			sb.WriteString(` · <strong>Nouveau</strong>`)
+		}
+		if stock.IsInPortfolio() {
+			sb.WriteString(`<div class="muted">Prise partielle de bénéfices à envisager.</div>`)
+		}
+		sb.WriteString("</li>")
+	}
+	sb.WriteString("</ul>")
+}
+
 func writeEvaluationTopSection(sb *strings.Builder, options RankingOptions) {
 	buys, sells, _ := rankEvaluations(options)
 	attach := func(picks []evaluationPick) []evaluationPick {
@@ -130,6 +172,7 @@ func writeEvaluationTopSection(sb *strings.Builder, options RankingOptions) {
 	sb.WriteString(`</td><td style="border:0;padding:4px 0 0 7px">`)
 	writeEvaluationList(sb, attach(markNewPicks(sells, options.Previous, sectionSells)), false)
 	sb.WriteString("</td></tr></table>")
+	writeHeatingUp(sb, options)
 	sb.WriteString(`<h3>Opportunités en repli</h3><p class="muted">Repli ≥ 10 % sur 20 séances · Marge opérationnelle, croissance et cash-flow libre positifs · Valorisation au moins neutre selon nos ratios. Classées par ampleur du repli ; signal swing inchangé.</p><div class="reversal-picks">`)
 	writeEvaluationList(sb, attach(markNewPicks(rankPullbacks(options), options.Previous, sectionPullbacks)), false)
 	sb.WriteString("</div>")
