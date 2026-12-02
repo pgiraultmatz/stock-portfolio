@@ -236,7 +236,7 @@ func NewVIXData(price, changePercent float64) *VIXData {
 		level, levelClass = "Stress", "vix-extreme"
 	case price > 25:
 		level, levelClass = "Elevated", "vix-high"
-	case price >= 15:
+	case price >= 19:
 		level, levelClass = "Normal", "vix-moderate"
 	default:
 		level, levelClass = "Calm", "vix-low"

@@ -147,7 +147,15 @@ td{padding:8px 14px;vertical-align:middle;border-bottom:1px solid #eaecef}
 
         {{with .VIX}}{{if .Above25}}
         <section aria-label="Alerte VIX" style="padding:8px 16px;background:#fff1f2;color:#a31927;border-left:3px solid #c52234;font-size:13px;line-height:1.4">
-            <strong>VIX · {{.Price}} points</strong> — Bonne fenêtre pour investir progressivement sur le S&amp;P 500.
+            <strong>VIX · {{.Price}} points</strong> — Volatilité élevée. Bonne fenêtre pour investir progressivement sur le S&amp;P 500.
+        </section>
+        {{else if eq .LevelClass "vix-moderate"}}
+        <section aria-label="Contexte VIX" style="padding:8px 16px;background:#fff8c5;color:#634b00;border-left:3px solid #c99400;font-size:13px;line-height:1.4">
+            <strong>VIX · {{.Price}} points</strong> — Volatilité modérée. Signal neutre.
+        </section>
+        {{else if eq .LevelClass "vix-low"}}
+        <section aria-label="Contexte VIX" style="padding:8px 16px;background:#dafbe1;color:#116329;border-left:3px solid #1a7f37;font-size:13px;line-height:1.4">
+            <strong>VIX · {{.Price}} points</strong> — Volatilité contenue sur le S&amp;P 500.
         </section>
         {{end}}{{end}}
 

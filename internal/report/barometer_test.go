@@ -10,20 +10,17 @@ import (
 	"stock-portfolio/internal/macro"
 )
 
-func TestVIXAppearsOnlyInBarometer(t *testing.T) {
+func TestVIXQuoteInBarometer(t *testing.T) {
 	g, err := NewGenerator(nil, nil, nil, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
-	g.Barometer = &barometer.Summary{Label: "Mitigé", Factors: []barometer.Factor{{Name: "VIX", Value: "17.03 (+8.33%)"}}}
-	content, err := g.GenerateWithAI(nil, nil, "", NewVIXData(17.03, 8.33), nil)
+	g.Barometer = &barometer.Summary{Label: "Mitigé", Factors: []barometer.Factor{{Name: "VIX", Value: "14.03 (+8.33%)"}}}
+	content, err := g.GenerateWithAI(nil, nil, "", NewVIXData(14.03, 8.33), nil)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if strings.Contains(content, "vix-banner") || strings.Contains(content, "Normal volatility") {
-		t.Fatal("standalone VIX banner should not render")
-	}
-	if strings.Count(content, ">VIX<") != 1 || !strings.Contains(html.UnescapeString(content), "17.03 (+8.33%)") {
+	if strings.Count(content, ">VIX<") != 1 || !strings.Contains(html.UnescapeString(content), "14.03 (+8.33%)") {
 		t.Fatal("VIX must remain visible once in the barometer")
 	}
 }
@@ -35,28 +32,34 @@ func TestVIXAlertAboveSynthesis(t *testing.T) {
 	}
 	g.MarketContext = barometer.EvaluateContext(nil, nil, nil, time.Now())
 	for _, tc := range []struct {
-		vix   *VIXData
-		alert bool
+		vix                    *VIXData
+		banner, color, message string
 	}{
-		{nil, false},
-		{NewVIXData(24.99, 2), false},
-		{NewVIXData(25, 2), false},
-		{NewVIXData(25.01, -2), true},
-		{NewVIXData(32, 2), true},
+		{nil, "", "", ""},
+		{NewVIXData(14, 2), "Contexte VIX", "#dafbe1", "Volatilité contenue"},
+		{NewVIXData(18.99, 2), "Contexte VIX", "#dafbe1", "Volatilité contenue"},
+		{NewVIXData(19, 2), "Contexte VIX", "#fff8c5", "Signal neutre."},
+		{NewVIXData(25, 2), "Contexte VIX", "#fff8c5", "Signal neutre."},
+		{NewVIXData(25.01, -2), "Alerte VIX", "#fff1f2", "Bonne fenêtre"},
+		{NewVIXData(32, 2), "Alerte VIX", "#fff1f2", "Bonne fenêtre"},
 	} {
 		content, err := g.GenerateWithAI(nil, nil, "", tc.vix, []EconomicEventData{{Name: "CPI US"}})
 		if err != nil {
 			t.Fatal(err)
 		}
-		alert := strings.Index(content, `aria-label="Alerte VIX"`)
-		if (alert >= 0) != tc.alert {
-			t.Fatalf("unexpected alert for %+v", tc.vix)
-		}
-		if tc.alert {
-			summary := strings.Index(content, `aria-label="Synthèse du contexte de marché"`)
-			calendar := strings.Index(content, `class="calendar-section"`)
-			if alert >= summary || summary >= calendar || !strings.Contains(content[alert:summary], tc.vix.Price+" points") {
-				t.Fatalf("alert misplaced or missing VIX value for %+v", tc.vix)
+		for _, label := range []string{"Alerte VIX", "Contexte VIX"} {
+			pos := strings.Index(content, `aria-label="`+label+`"`)
+			if (pos >= 0) != (label == tc.banner) {
+				t.Fatalf("unexpected %s for %+v", label, tc.vix)
+			}
+			if pos >= 0 {
+				summary := strings.Index(content, `aria-label="Synthèse du contexte de marché"`)
+				if pos >= summary || !strings.Contains(content[pos:summary], tc.vix.Price+" points") {
+					t.Fatalf("banner misplaced or missing VIX value for %+v", tc.vix)
+				}
+				if !strings.Contains(content[pos:summary], "background:"+tc.color) || !strings.Contains(content[pos:summary], tc.message) {
+					t.Fatalf("wrong color or message for VIX %s", tc.vix.Price)
+				}
 			}
 		}
 	}
