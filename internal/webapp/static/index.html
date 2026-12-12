@@ -291,8 +291,8 @@
       .apt-grid, .apt-kpis { grid-template-columns: 1fr; }
     }
 
-    /* ---- add bar ---- */
-    .add-bar {
+    /* ---- portfolio toolbar ---- */
+    .portfolio-toolbar {
       padding: 12px 24px;
       background: #161b22; border-bottom: 1px solid #30363d;
       display: flex; gap: 8px; align-items: center;
@@ -319,22 +319,12 @@
     }
     .sugg-item:last-child { border-bottom: none; }
     .sugg-item:hover, .sugg-item.active { background: #21262d; }
-    .sugg-item.already-added { opacity: 0.5; cursor: default; }
-    .sugg-item.already-added:hover { background: transparent; }
-    .sugg-already { font-size: 10px; color: #3fb950; font-weight: 600; margin-left: auto; white-space: nowrap; }
     .sugg-sym  { font-weight: 700; font-size: 13px; color: #79c0ff; min-width: 70px; }
     .sugg-name { font-size: 12px; color: #8b949e; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .sugg-type { font-size: 10px; color: #484f58; }
     .sugg-change { font-size: 11px; font-weight: 600; margin-left: auto; white-space: nowrap; }
     .sugg-change.up   { color: #3fb950; }
     .sugg-change.down { color: #f85149; }
-    .sugg-change.loading { color: #484f58; }
-
-    .cat-select {
-      padding: 8px 10px; background: #0d1117; border: 1px solid #30363d; border-radius: 6px;
-      color: #c9d1d9; font-size: 13px; outline: none; cursor: pointer; min-width: 150px;
-    }
-    .cat-select:focus { border-color: #388bfd; }
 
     /* ---- buttons ---- */
     .btn { padding: 7px 14px; border: none; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 600; transition: filter 0.15s; }
@@ -358,42 +348,29 @@
       cursor: pointer; transition: background 0.2s; padding: 0;
     }
     .sq-inportfolio::after {
-      content: ''; position: absolute; left: 2px;
+      content: ''; position: absolute; left: 14px;
       width: 12px; height: 12px; border-radius: 50%;
       background: #fff; transition: left 0.2s;
     }
     .sq-inportfolio.watchlist { background: #30363d; }
-    .sq-inportfolio.watchlist::after { left: calc(100% - 14px); }
+    .sq-inportfolio.watchlist::after { left: 2px; }
 
     /* ---- portfolio ---- */
     .portfolio { padding: 0 24px; margin-top: 16px; }
 
-    /* ---- unassigned section ---- */
-    .unassigned-section {
-      margin-bottom: 20px;
-      border: 1px dashed #30363d; border-radius: 8px;
-      padding: 10px 14px; min-height: 48px;
-      transition: border-color 0.15s, background 0.15s;
-    }
-    .unassigned-section.drag-over { border-color: #388bfd; background: rgba(56,139,253,0.06); }
-    .unassigned-label { font-size: 11px; font-weight: 700; color: #484f58; text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 6px; }
-    .unassigned-empty { font-size: 12px; color: #30363d; text-align: center; padding: 6px 0; }
-
     /* ---- category section ---- */
-    .cat-section { margin-bottom: 4px; padding-bottom: 32px; border-radius: 6px; transition: background 0.15s; display: block; width: 100%; box-sizing: border-box; }
-    .cat-section.collapsed { padding-bottom: 0; }
+    .cat-section { transition: background 0.15s; }
     .cat-section.drag-over { background: rgba(56,139,253,0.06); }
     .cat-section.drag-over .cat-desc-input { border-bottom-color: #388bfd; }
     .cat-section.cat-insert-before { border-top: 2px solid #388bfd; margin-top: -2px; }
     .cat-section.cat-insert-after  { border-bottom: 2px solid #388bfd; }
 
     .cat-header {
-      display: flex; align-items: center; gap: 8px;
-      padding: 8px 0 6px; border-bottom: 1px solid #30363d;
+      display: flex; align-items: center; border-bottom: 1px solid var(--line);
       cursor: grab;
     }
     .cat-header:active { cursor: grabbing; }
-    .cat-emoji { font-size: 18px; line-height: 1; }
+    .cat-emoji { font-size: 16px; line-height: 1; }
     .cat-name  { font-size: 15px; font-weight: 700; color: #e6edf3; cursor: text; }
     .cat-rename-input { font-size: 15px; font-weight: 700; color: #e6edf3; background: transparent; border: none; border-bottom: 1px solid #388bfd; outline: none; width: 480px; max-width: 100%; padding: 0; }
 
@@ -405,14 +382,14 @@
 
     .cat-desc-input {
       display: block; width: 100%; box-sizing: border-box;
-      padding: 12px 0 6px 28px; background: none; border: none; border-bottom: 1px solid #161b22;
-      color: #c9d1d9; font-size: 12px; font-family: inherit; line-height: 1.5;
+      background: none; border: none; border-bottom: 1px solid #161b22;
+      color: var(--subtle); font-size: 12px; font-family: inherit; line-height: 1.5;
       resize: none; overflow: hidden; outline: none;
       transition: color 0.12s;
     }
-    .cat-desc-input::placeholder { color: #484f58; }
+    .cat-desc-input::placeholder { color: #768499; }
     .cat-desc-input:hover { color: #c9d1d9; }
-    .cat-desc-input:focus { color: #c9d1d9; border-bottom-color: #30363d; }
+    .cat-desc-input:focus { color: #c9d1d9; border-bottom-color: #388bfd; }
 
     .cat-collapse-btn {
       background: none; border: none; color: #484f58; cursor: pointer;
@@ -420,7 +397,6 @@
       flex-shrink: 0;
     }
     .cat-collapse-btn:hover { color: #8b949e; }
-    .cat-body { display: block; width: 100%; box-sizing: border-box; }
     .cat-section.collapsed .cat-body { display: none; }
 
     /* ---- metrics row ---- */
@@ -579,10 +555,9 @@
     }
 
     /* ---- stock rows ---- */
-    .stock-item { border-bottom: 1px solid #161b22; }
+    .stock-item { border-bottom: 1px solid #1e2733; }
     .stock-row {
-      display: flex; align-items: center;
-      padding: 7px 0 7px 28px;
+      align-items: center;
       cursor: grab; border-radius: 4px; transition: background 0.1s, opacity 0.1s;
     }
     .stock-row:active { cursor: grabbing; }
@@ -590,14 +565,12 @@
     .stock-row.dragging { opacity: 0.35; }
     .stock-row.insert-before { border-top: 2px solid #388bfd !important; }
     .stock-row.insert-after  { border-bottom: 2px solid #388bfd !important; }
-    .stock-row.filter-match  { background: #1c2d3a !important; outline: 1px solid #388bfd; border-radius: 4px; }
     .drag-handle { color: #30363d; font-size: 13px; margin-right: 8px; user-select: none; }
-    .stock-name   { font-size: 13px; color: #8b949e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 300px; flex-shrink: 1; }
+    .stock-name { font-size: 13px; color: #a2afbf; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .stock-ticker { font-size: 13px; font-weight: 700; color: #c9d1d9; font-family: 'SF Mono', monospace; text-decoration: none; margin-right: 8px; flex-shrink: 0; }
     .stock-ticker:hover { color: #79c0ff; text-decoration: underline; }
-    .empty-cat { padding: 8px 0 8px 28px; font-size: 12px; color: #484f58; }
     /* ---- stock detail (expandable) ---- */
-    .stock-detail { display: none; padding: 0 28px 10px 64px; }
+    .stock-detail { display: none; padding: 4px 18px 12px 54px; }
     .stock-detail.expanded { display: block; }
     .sq-toggle {
       background: none; border: none; cursor: pointer; padding: 2px 5px;
@@ -620,7 +593,6 @@
       -webkit-appearance: none; appearance: none;
     }
     .sq-conviction option { background: #161b22; color: #c9d1d9; font-weight: 400; }
-    .sq-rate-label { font-size: 11px; color: #484f58; margin-left: 8px; white-space: nowrap; }
     .stock-note-input {
       width: 100%; box-sizing: border-box; margin-top: 6px;
       background: transparent; border: none; border-bottom: 1px dashed #30363d;
@@ -628,18 +600,9 @@
       padding: 4px 0; outline: none; resize: none; overflow: hidden;
       min-height: 28px;
     }
-    .stock-note-input::placeholder { color: #30363d; }
+    .stock-note-input::placeholder { color: #768499; }
     .stock-note-input:focus { color: #c9d1d9; border-bottom-color: #388bfd; }
 
-    /* ---- add category ---- */
-    .add-cat-bar { margin-top: 24px; margin-bottom: 24px; }
-    .add-cat-bar input {
-      width: 100%; padding: 8px 12px;
-      background: transparent; border: none; border-bottom: 1px dashed #30363d;
-      color: #8b949e; font-size: 13px; outline: none; transition: border-color 0.15s, color 0.15s;
-    }
-    .add-cat-bar input::placeholder { color: #30363d; }
-    .add-cat-bar input:focus { border-bottom-color: #388bfd; color: #c9d1d9; }
     .emoji-wrap { position: relative; display: block; }
     .emoji-sugg {
       display: none; position: absolute; bottom: calc(100% + 4px); left: 0;
@@ -754,6 +717,7 @@
     .delete-confirm p { color: #f85149; font-size: 12px; margin-bottom: 10px; }
     .delete-confirm .confirm-actions { display: flex; gap: 8px; }
   </style>
+  <link rel="stylesheet" href="/tickers.css">
 </head>
 <body>
 
@@ -780,8 +744,8 @@
 </header>
 
 <!-- Confirm modal -->
-<div class="modal-overlay" id="confirm-modal">
-  <div class="modal" style="max-width:320px">
+<dialog id="confirm-modal" aria-labelledby="confirm-title" aria-describedby="confirm-message">
+  <div class="modal" style="max-width:100%">
     <h2 id="confirm-title"></h2>
     <p id="confirm-message" style="font-size:13px;color:#8b949e;margin-bottom:20px"></p>
     <div class="modal-actions">
@@ -789,7 +753,7 @@
       <button class="btn btn-danger" onclick="confirmResolve(true)" id="confirm-ok">Delete</button>
     </div>
   </div>
-</div>
+</dialog>
 
 <!-- My account modal -->
 <div class="modal-overlay" id="account-modal">
@@ -849,17 +813,10 @@
   <button class="nav-tab" onclick="switchView('report')">Report</button>
 </nav>
 
-<div class="add-bar" id="add-bar">
-  <div class="search-wrap">
-    <input
-      type="text" class="search-input" id="search-input"
-      placeholder="Search ticker or company…"
-      autocomplete="off"
-    >
-    <div class="suggestions" id="suggestions"></div>
-  </div>
-  <input type="text" class="search-input" id="filter-input" placeholder="Filter ticker…" autocomplete="off" style="max-width:160px">
-  <select id="signal-filter" class="search-input" style="max-width:160px;cursor:pointer">
+<div class="portfolio-toolbar" id="portfolio-toolbar">
+  <div class="portfolio-filters">
+    <input type="search" class="search-input" id="filter-input" placeholder="Filter list…" title="Filter by ticker, company or category" aria-label="Filter stocks or categories" autocomplete="off">
+    <select id="signal-filter" class="search-input" aria-label="Filter by signal">
     <option value="">All signals</option>
     <option value="STRONG BUY">STRONG BUY</option>
     <option value="BUY">BUY</option>
@@ -869,8 +826,10 @@
     <option value="TRIM">TRIM</option>
     <option value="SELL">SELL</option>
     <option value="STRONG SELL">STRONG SELL</option>
-  </select>
-  <button id="save-btn" class="btn btn-export" onclick="saveToGist()" style="margin-left:auto">☁ Save</button>
+    </select>
+  </div>
+  <span id="save-status" role="status"></span>
+  <button id="save-btn" class="btn btn-export" onclick="saveToGist()" disabled>Save</button>
 </div>
 </div><!-- /sticky-top-bar -->
 
@@ -881,7 +840,28 @@
   <button class="welcome-close" onclick="dismissWelcome()">×</button>
 </div>
 
-<div class="portfolio" id="portfolio"></div>
+<div class="portfolio" id="portfolio">
+  <div class="category-tools">
+    <div class="emoji-wrap">
+      <input type="text" id="ncat-input" disabled placeholder="+ New category" aria-label="New category" title="Type : for emoji, press Enter to create" autocomplete="off">
+      <div class="emoji-sugg" id="emoji-sugg"></div>
+    </div>
+    <button class="cat-action" id="create-category" onclick="createCategory()" hidden>Create</button>
+    <div id="filter-summary" role="status" hidden></div>
+    <button class="cat-action" id="search-filter" hidden>Search in a category…</button>
+    <button class="cat-action" id="clear-filters" onclick="clearFilters()" hidden>Clear filters</button>
+    <button id="collapse-all-btn" class="cat-action" onclick="toggleAllCategories()" hidden></button>
+  </div>
+  <div id="category-list"></div>
+</div>
+<dialog id="ticker-destination" aria-labelledby="destination-title">
+  <div class="destination-title">
+    <h2 id="destination-title"></h2>
+    <button class="cat-action" aria-label="Cancel" onclick="this.closest('dialog').close()">✕</button>
+  </div>
+  <input class="search-input" type="search" placeholder="Find a category…" aria-label="Find a category" autocomplete="off" autofocus>
+  <div class="destination-options"></div>
+</dialog>
 
 </div><!-- /view-stocks -->
 
@@ -1226,7 +1206,8 @@
   </div>
 </div>
 
-<div class="toast" id="toast"></div>
+<div class="toast" role="status" id="toast"></div>
+<script src="/ticker-search.js"></script>
 
 <script>
 let portfolio = { stocks: [], categories: [] };
@@ -1238,13 +1219,14 @@ let collapsedCats = new Set(JSON.parse(localStorage.getItem('collapsedCats') || 
 let expandedStocks = new Set(JSON.parse(localStorage.getItem('expandedStocks') || '[]'));
 
 function switchView(view, push = true) {
+  closeTickerSearch();
   document.getElementById('view-stocks').style.display      = view === 'stocks'      ? '' : 'none';
   document.getElementById('view-charts').style.display      = view === 'charts'      ? '' : 'none';
   document.getElementById('view-calendar').style.display    = view === 'calendar'    ? '' : 'none';
   document.getElementById('view-performance').style.display = view === 'performance' ? '' : 'none';
   document.getElementById('view-apartment').style.display   = view === 'apartment'   ? '' : 'none';
   document.getElementById('view-report').style.display      = view === 'report'      ? '' : 'none';
-  document.getElementById('add-bar').style.display = view === 'stocks' ? '' : 'none';
+  document.getElementById('portfolio-toolbar').style.display = view === 'stocks' ? '' : 'none';
   document.querySelectorAll('.nav-tab').forEach((t, i) => {
     t.classList.toggle('active',
       (i === 0 && view === 'stocks') ||
@@ -1359,8 +1341,9 @@ function renderCalendar() {
       }
       const hasTime = m.earningsDate.includes('T') && dt.getHours() + dt.getMinutes() > 0;
       const timeLabel = hasTime ? dt.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' }) : '';
-      const sigCls = (m.signalNote || '').includes('WAIT EARNINGS') ? 'signal-light-trim' : (m.signalClass || '');
-      const sigTxt = m.signal ? `${esc(m.signal)}${m.signalNote ? ` (${esc(m.signalNote)})` : ''}` : '';
+      const note = signalNote(m);
+      const sigCls = note.includes('WAIT EARNINGS') ? 'signal-light-trim' : (m.signalClass || '');
+      const sigTxt = m.signal ? `${esc(m.signal)}${note ? ` (${esc(note)})` : ''}` : '';
       html += `<div class="cal-row">
         <span class="cal-date ${m.earningsClass}">${esc(dateLabel)}${timeLabel ? ` <span style="font-size:10px;color:#8b949e">${timeLabel}</span>` : ''}</span>
         <span class="cal-type cal-type-earnings">Earnings</span>
@@ -1376,9 +1359,13 @@ function renderCalendar() {
   }
   el.innerHTML = html;
 }
+let saving = false;
 function setDirty(val) {
   dirty = val;
-  document.getElementById('save-btn')?.classList.toggle('dirty', val);
+  const save = document.getElementById('save-btn');
+  save.disabled = saving || !dirty;
+  save.classList.toggle('dirty', dirty);
+  document.getElementById('save-status').textContent = saving ? 'Saving…' : dirty ? 'Unsaved changes' : '';
 }
 let dragging = null;
 let insertTarget = null; // { ticker, before: bool }
@@ -2626,7 +2613,7 @@ function formatPrice(price, currency) {
 
 function applyQuotes() {
   for (const [ticker, q] of Object.entries(quotes)) {
-    const el = document.querySelector(`[data-quote-ticker="${ticker}"]`);
+    const el = document.querySelector(`[data-quote-ticker="${CSS.escape(ticker)}"]`);
     if (!el) continue;
     const sign = q.change >= 0 ? '+' : '';
     const cls  = q.change >= 0 ? 'up' : 'down';
@@ -2663,6 +2650,7 @@ async function load() {
     fetch('/api/report'),
     fetch('/api/prompt'),
   ]);
+  if (!portfolioRes.ok) throw new Error('Portfolio unavailable');
   portfolio = await portfolioRes.json();
   const reportData = await reportRes.json();
   xGroups = reportData.xGroups || [];
@@ -2670,6 +2658,7 @@ async function load() {
     const promptData = await promptRes.json();
     document.getElementById('promptTextarea').value = promptData.content || '';
   }
+  newCategory.disabled = false;
   setDirty(false);
   render();
   renderXGroups();
@@ -2724,58 +2713,79 @@ async function fetchMacroEvents() {
 }
 
 // ---- render ----
+function tickerSearchHTML(category, id) {
+  const label = category || 'Unassigned';
+  return `<div class="ticker-search inline-add">
+    <span aria-hidden="true">+</span>
+    <input class="search-input" type="text" autocomplete="off" spellcheck="false" data-ticker-search
+      role="combobox" aria-expanded="false" aria-controls="${id}" aria-autocomplete="list"
+      aria-label="Add ticker to ${esc(label)}" placeholder="Add ticker to ${esc(label)}…">
+    <div class="ticker-results" role="listbox" aria-label="Ticker results for ${esc(label)}" id="${id}" hidden></div>
+  </div>`;
+}
+
 function render() {
+  // Metrics can arrive while the user is typing in a category.
+  const focused = document.activeElement;
+  const editing = focused.matches('.inline-add input') ? focused.closest('.cat-section') : null;
+  if (editing) closeTickerSearch();
   const sorted = [...portfolio.categories].sort((a, b) => a.order - b.order);
+  const groups = new Map(sorted.map(c => [c.name, []]));
+  const unassigned = [];
+  for (const stock of portfolio.stocks) (groups.get(stock.category) || unassigned).push(stock);
+  if (unassigned.length || !sorted.length) sorted.push({ name: '', emoji: '' });
+
   document.getElementById('meta').textContent =
     `${portfolio.stocks.length} stocks · ${portfolio.categories.length} categories`;
+  const collapse = document.getElementById('collapse-all-btn');
+  collapse.textContent = sorted.every(c => collapsedCats.has(c.name)) ? 'Expand all' : 'Collapse all';
 
-
-  // Portfolio HTML
-  const unassigned = portfolio.stocks.filter(s => !s.category);
-  let html = '';
-
-
-  // Add category
-  html += `<div class="add-cat-bar">
-  <div class="emoji-wrap" style="flex:1;max-width:280px">
-    <input type="text" id="ncat-input" placeholder="+ Add category  —  type : for emoji" autocomplete="off" />
-    <div class="emoji-sugg" id="emoji-sugg"></div>
-  </div>
-</div>`;
-
-  // Collapse/expand all button
-  if (sorted.length > 0) {
-    const allCollapsed = sorted.every(c => collapsedCats.has(c.name));
-    html += `<div style="margin-bottom:6px">
-  <button id="collapse-all-btn" class="cat-collapse-btn" onclick="toggleAllCategories()" style="font-size:11px;padding:2px 6px">${allCollapsed ? '▶  Expand all' : '▼  Collapse all'}</button>
-</div>`;
-  }
-
-  // Category sections
-  for (const cat of sorted) {
-    const stocks = portfolio.stocks.filter(s => s.category === cat.name);
+  document.getElementById('category-list').innerHTML = sorted.map((cat, i) => {
+    const stocks = groups.get(cat.name) || unassigned;
     const collapsed = collapsedCats.has(cat.name);
-    html += `<div class="cat-section drop-zone${collapsed ? ' collapsed' : ''}" data-cat="${esc(cat.name)}">
-  <div class="cat-header" draggable="true" data-drag-cat="${esc(cat.name)}">
-    <span class="drag-handle" style="font-size:14px;margin-right:4px">⠿</span>
-    <button class="cat-collapse-btn" data-collapse-cat="${esc(cat.name)}" title="Collapse / Expand" draggable="false">${collapsed ? '▶' : '▼'}</button>
-    <span class="cat-emoji">${toEmoji(cat.emoji)}</span>
-    <span class="cat-name" data-rename-cat="${esc(cat.name)}" title="Double-click to rename">${esc(cat.name)}</span>
-    <button class="cat-del-btn" data-del-cat="${esc(cat.name)}">✕</button>
+    const name = esc(cat.name);
+    const label = name || 'Unassigned';
+    return `<section class="cat-section drop-zone${collapsed ? ' collapsed' : ''}" data-cat="${name}">
+  <div class="cat-header" ${name ? `draggable="true" data-drag-cat="${name}"` : ''}>
+    ${name ? '<span class="drag-handle" aria-hidden="true">⠿</span>' : ''}
+    <button class="cat-collapse-btn" data-collapse-cat="${name}" aria-expanded="${!collapsed}" aria-label="Toggle ${label}" draggable="false">${collapsed ? '▶' : '▼'}</button>
+    ${cat.emoji ? `<span class="cat-emoji">${esc(toEmoji(cat.emoji))}</span>` : ''}
+    <span class="cat-name" ${name ? `data-rename-cat="${name}" title="Double-click to rename"` : ''}>${label}</span>
+    <span class="cat-count">${stocks.length}</span>
+    <button class="cat-action cat-add" data-add-to="${name}" aria-label="Add ticker in ${label}" draggable="false"><span aria-hidden="true">+</span><span class="add-caption"> Add ticker</span></button>
+    ${name ? `<button class="cat-del-btn" data-del-cat="${name}" aria-label="Delete category ${name}" title="Delete category">✕</button>` : ''}
   </div>
   <div class="cat-body">
-  <textarea class="cat-desc-input" data-desc-cat="${esc(cat.name)}" placeholder="Add a description…" style="width:100%">${esc(cat.description || '')}</textarea>
-  ${stocks.length === 0
-    ? '<div class="empty-cat">Drop stocks here</div>'
-    : stocks.map(stockRowHTML).join('')}
+    ${name ? `<textarea rows="1" class="cat-desc-input" data-desc-cat="${name}" aria-label="Description of ${label}" placeholder="Add a description…">${esc(cat.description || '')}</textarea>` : ''}
+    ${stocks.map(stockRowHTML).join('')}
+    ${tickerSearchHTML(cat.name, 'ticker-list-' + i)}
   </div>
-</div>`;
-  }
-
-  document.getElementById('portfolio').innerHTML = html;
+</section>`;
+  }).join('');
   bindPortfolioEvents();
   applyQuotes();
   applyFilter();
+  if (editing) {
+    const restored = categoryInput(editing.dataset.cat);
+    if (restored?.offsetWidth) {
+      restored.value = focused.value;
+      restored.focus({ preventScroll: true });
+      restored.setSelectionRange(focused.selectionStart, focused.selectionEnd);
+    }
+  }
+}
+
+function categoryInput(name) {
+  return document.querySelector(`#category-list [data-cat="${CSS.escape(name)}"] [data-ticker-search]`);
+}
+
+function focusCategory(name, query) {
+  if (!filterQuery && !filterSignal && collapsedCats.has(name)) toggleCollapseCategory(name);
+  const field = categoryInput(name);
+  if (!field) return;
+  if (query) field.value = query;
+  field.focus({ preventScroll: true });
+  field.scrollIntoView({ block: 'nearest' });
 }
 
 const CONVICTION_OPTS = [
@@ -2792,26 +2802,15 @@ function convictionColor(val) {
   return (CONVICTION_OPTS.find(o => o.value === val) || CONVICTION_OPTS[0]).color;
 }
 
-function resizeConvictionSelect(sel) {
-  const text = sel.options[sel.selectedIndex]?.text || '—';
-  const tmp = document.createElement('span');
-  tmp.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;font-size:11px;font-weight:600;letter-spacing:0.03em;font-family:inherit';
-  tmp.textContent = text;
-  document.body.appendChild(tmp);
-  sel.style.width = (tmp.offsetWidth + 4) + 'px';
-  document.body.removeChild(tmp);
-}
-
 function convictionHTML(s) {
   const val = s.conviction || '';
   const levels = CONVICTION_OPTS.filter(o => o.value).map(o => o.label).join(', ');
   const opts = CONVICTION_OPTS.map(o =>
-    `<option value="${esc(o.value)}"${o.value === val ? ' selected' : ''}>${o.label}</option>`
+    `<option value="${esc(o.value)}"${o.value === val ? ' selected' : ''}>${o.value ? o.label : 'Conviction'}</option>`
   ).join('');
   const rateHidden = val !== '' ? ' style="display:none"' : '';
-  const rateLabel  = `<span class="sq-rate-label"${rateHidden}>Rate me</span>`;
-  const copyBtn    = `<button class="sq-copy sq-conviction-rate" data-rate-ticker="${esc(s.ticker)}" data-rate-name="${esc(s.name)}" data-rate-levels="${esc(levels)}" draggable="false" title="Copy conviction rating prompt"${rateHidden}><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>`;
-  return `<span class="sq-rate-label" style="color:#8b949e;margin-left:10px;margin-right:4px">Conviction Level</span><select class="sq-conviction" data-conviction-ticker="${esc(s.ticker)}" style="color:${convictionColor(val)};margin-left:0" draggable="false" title="Conviction">${opts}</select>${rateLabel}${copyBtn}`;
+  const copyBtn    = `<button class="sq-copy sq-conviction-rate" data-rate-ticker="${esc(s.ticker)}" data-rate-name="${esc(s.name)}" data-rate-levels="${esc(levels)}" draggable="false" title="Copy conviction rating prompt" aria-label="Copy rating prompt for ${esc(s.ticker)}"${rateHidden}><svg viewBox="0 0 24 24"><path d="m10 4 2.4 6.6L19 13l-6.6 2.4L10 22l-2.4-6.6L1 13l6.6-2.4zM19 1v6m-3-3h6"/></svg></button>`;
+  return `<select aria-label="Conviction for ${esc(s.ticker)}" class="sq-conviction" data-conviction-ticker="${esc(s.ticker)}" style="color:${convictionColor(val)};margin-left:0" draggable="false" title="Conviction">${opts}</select>${copyBtn}`;
 }
 
 function copyConvictionPrompt(btn) {
@@ -2843,16 +2842,20 @@ function evaluationDetailsHTML(e) {
   return `<details class="sq-evaluation" style="display:inline-block;margin-left:8px;font-size:11px;color:#8b949e"><summary>${esc(e.basis)} · ${e.provisional ? 'Provisoire · ' : ''}${esc(stamp)} Toronto</summary><div style="padding:8px">${e.eligible ? esc(components) : 'Données insuffisantes'}${reasons}<div>Calcul daté ; indépendant du cours live et de la conviction personnelle.</div></div></details>`;
 }
 
+function signalNote(m) {
+  return m.signal === 'Indisponible' ? '' : (m.signalNote || '');
+}
+
 function stockPriorityHTML(ticker) {
   const m = metrics[ticker];
   if (!m || m.error) return '';
   const parts = [];
   if (m.earnings) parts.push(`<span class="sq-earnings ${m.earningsClass}">${esc(m.earnings)}</span>`);
   if (m.signal) {
-    const sigCls = (m.signalNote || '').includes('WAIT EARNINGS') ? 'signal-light-trim' : m.signalClass;
-    parts.push(`<span class="${sigCls} sq-signal">${esc(m.signal)}${m.signalNote ? ` <span class="sq-note">(${esc(m.signalNote)})</span>` : ''}</span>`);
+    const note = signalNote(m);
+    const sigCls = note.includes('WAIT EARNINGS') ? 'signal-light-trim' : m.signalClass;
+    parts.push(`<span class="${sigCls} sq-signal">${esc(m.signal)}${note ? ` <span class="sq-note">(${esc(note)})</span>` : ''}</span>`);
   }
-  if (m.evaluation) parts.push(evaluationDetailsHTML(m.evaluation));
   return parts.join('');
 }
 
@@ -2861,20 +2864,25 @@ function stockRowHTML(s) {
   const inPortfolio = s.inPortfolio !== false;
   return `<div class="stock-item${inPortfolio ? '' : ' watchlist'}">
 <div class="stock-row" draggable="true" data-ticker="${esc(s.ticker)}">
-  <span class="drag-handle">⠿</span>
-  <button class="sq-toggle${expanded ? ' open' : ''}" data-expand-ticker="${esc(s.ticker)}" draggable="false">${expanded ? '▾' : '▸'}</button>
-  <a class="stock-ticker" href="https://www.tradingview.com/chart/?symbol=${encodeURIComponent(s.ticker.replace(/-USD$/i, 'USD'))}" target="_blank" rel="noopener" draggable="false">${esc(s.ticker)}</a>
-  <span class="stock-name" title="${esc(s.name)}">${esc(s.name)}</span>
+  <div class="stock-identity">
+    <span class="drag-handle" aria-hidden="true">⠿</span>
+    <button class="sq-toggle${expanded ? ' open' : ''}" aria-expanded="${expanded}" aria-label="Details for ${esc(s.ticker)}" data-expand-ticker="${esc(s.ticker)}" draggable="false">${expanded ? '▾' : '▸'}</button>
+    <a class="stock-ticker" href="https://www.tradingview.com/chart/?symbol=${encodeURIComponent(s.ticker.replace(/-USD$/i, 'USD'))}" target="_blank" rel="noopener" draggable="false">${esc(s.ticker)}</a>
+    <span class="stock-name" title="${esc(s.name)}">${esc(s.name)}</span>
+  </div>
   <span class="stock-quote" data-quote-ticker="${esc(s.ticker)}"></span>
-  ${convictionHTML(s)}
-  ${stockPriorityHTML(s.ticker)}
-  <span class="sq-rate-label">Copy line</span><button class="sq-copy" data-copy-ticker="${esc(s.ticker)}" draggable="false" title="Copy stock data"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
-  <span style="flex:1"></span>
-  <span class="sq-inportfolio-label" style="font-size:10px;color:${inPortfolio ? '#3fb950' : '#8b949e'};margin-right:4px;white-space:nowrap">${inPortfolio ? 'Portfolio' : 'Watchlist'}</span><button class="sq-inportfolio${inPortfolio ? '' : ' watchlist'}" data-portfolio-ticker="${esc(s.ticker)}" draggable="false" title="${inPortfolio ? 'In portfolio' : 'Watchlist only'}"></button>
-  <button class="btn-del" data-del-ticker="${esc(s.ticker)}">✕</button>
+  <div class="stock-conviction">${convictionHTML(s)}</div>
+  <div class="stock-signals">${stockPriorityHTML(s.ticker)}</div>
+  <div class="stock-actions">
+    <button class="sq-copy" data-copy-ticker="${esc(s.ticker)}" draggable="false" title="Copy stock data" aria-label="Copy ${esc(s.ticker)} data"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+    <button class="stock-membership" role="switch" aria-checked="${inPortfolio}" aria-label="${esc(s.ticker)} in portfolio" data-portfolio-ticker="${esc(s.ticker)}" draggable="false" title="Switch between portfolio and watchlist">${inPortfolio ? 'Portfolio' : 'Watchlist'}<span class="sq-inportfolio${inPortfolio ? '' : ' watchlist'}"></span></button>
+    <button class="cat-action move-ticker" data-move-ticker="${esc(s.ticker)}" aria-label="Move ${esc(s.ticker)}" title="Move to category" draggable="false"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h7l2 3h9v9H3zM3 7V5h7l2 2h8M9 14h6m-2.5-2.5L15 14l-2.5 2.5"/></svg></button>
+    <button class="btn-del" data-del-ticker="${esc(s.ticker)}" aria-label="Remove ${esc(s.ticker)}" title="Remove ticker">✕</button>
+  </div>
 </div>
 <div class="stock-detail${expanded ? ' expanded' : ''}" data-detail-ticker="${esc(s.ticker)}">
-  <textarea class="stock-note-input" data-note-ticker="${esc(s.ticker)}" placeholder="Add a note about this stock — thesis, key risks, why you're holding…" rows="1">${esc(s.note || '')}</textarea>
+  ${evaluationDetailsHTML(metrics[s.ticker]?.evaluation)}
+  <textarea class="stock-note-input" aria-label="Notes on ${esc(s.ticker)}" data-note-ticker="${esc(s.ticker)}" placeholder="Add a note about this stock — thesis, key risks, why you're holding…" rows="1">${esc(s.note || '')}</textarea>
   ${metricsRowHTML(s.ticker)}
 </div>
 </div>`;
@@ -2908,6 +2916,17 @@ function initPortfolioClicks() {
 
   const el = document.getElementById('portfolio');
   el.addEventListener('click', e => {
+    const add = e.target.closest('[data-add-to]');
+    if (add) {
+      focusCategory(add.dataset.addTo);
+      return;
+    }
+    const move = e.target.closest('[data-move-ticker]');
+    if (move) {
+      const ticker = move.dataset.moveTicker;
+      chooseTickerCategory(`Move ${ticker} to…`, move.closest('.cat-section').dataset.cat, category => moveStock(ticker, category, true));
+      return;
+    }
     const delTicker = e.target.closest('[data-del-ticker]');
     if (delTicker) { deleteStock(delTicker.dataset.delTicker); return; }
     const delCat = e.target.closest('[data-del-cat]');
@@ -2938,12 +2957,11 @@ function toggleCollapseCategory(name) {
 }
 
 function toggleAllCategories() {
-  const cats = portfolio?.categories || [];
-  const allCollapsed = cats.every(c => collapsedCats.has(c.name));
-  if (allCollapsed) {
-    cats.forEach(c => collapsedCats.delete(c.name));
-  } else {
-    cats.forEach(c => collapsedCats.add(c.name));
+  const names = [...document.querySelectorAll('#category-list .cat-section')].map(el => el.dataset.cat);
+  const allCollapsed = names.every(name => collapsedCats.has(name));
+  for (const name of names) {
+    if (allCollapsed) collapsedCats.delete(name);
+    else collapsedCats.add(name);
   }
   localStorage.setItem('collapsedCats', JSON.stringify([...collapsedCats]));
   render();
@@ -2958,7 +2976,8 @@ function toggleStockExpand(ticker) {
   const detail = document.querySelector(`.stock-detail[data-detail-ticker="${CSS.escape(ticker)}"]`);
   const btn    = document.querySelector(`[data-expand-ticker="${CSS.escape(ticker)}"]`);
   if (detail) detail.classList.toggle('expanded', !wasExpanded);
-  if (btn) { btn.classList.toggle('open', !wasExpanded); btn.textContent = wasExpanded ? '▸' : '▾'; }
+  if (detail && !wasExpanded) autoResizeTextarea(detail.querySelector('textarea'));
+  if (btn) { btn.setAttribute('aria-expanded', String(!wasExpanded)); btn.classList.toggle('open', !wasExpanded); btn.textContent = wasExpanded ? '▸' : '▾'; }
 }
 
 function togglePortfolio(ticker) {
@@ -2983,7 +3002,8 @@ function copyStockData(ticker) {
   }
 
   if (m && !m.error) {
-    if (m.signal) lines.push(`Signal: ${m.signal}${m.signalNote ? ` (${m.signalNote})` : ''}`);
+    const note = signalNote(m);
+    if (m.signal) lines.push(`Signal: ${m.signal}${note ? ` (${note})` : ''}`);
     if (m.earnings) lines.push(`Earnings: ${m.earnings.replace(/,\s*$/, '')}`);
   }
 
@@ -3017,7 +3037,7 @@ function bindPortfolioEvents() {
 
   // Inline description fields
   el.querySelectorAll('.cat-desc-input[data-desc-cat]').forEach(ta => {
-    autoResizeTextarea(ta);
+    if (ta.offsetWidth) autoResizeTextarea(ta);
     ta.addEventListener('input', () => {
       autoResizeTextarea(ta);
       const cat = portfolio.categories.find(c => c.name === ta.dataset.descCat);
@@ -3026,6 +3046,7 @@ function bindPortfolioEvents() {
   });
 
   el.querySelectorAll('.stock-note-input[data-note-ticker]').forEach(ta => {
+    if (ta.offsetWidth) autoResizeTextarea(ta);
     ta.addEventListener('input', () => {
       autoResizeTextarea(ta);
       const s = portfolio.stocks.find(s => s.ticker === ta.dataset.noteTicker);
@@ -3034,17 +3055,11 @@ function bindPortfolioEvents() {
   });
 
   el.querySelectorAll('.sq-conviction[data-conviction-ticker]').forEach(sel => {
-    resizeConvictionSelect(sel);
     sel.addEventListener('change', () => {
       const s = portfolio.stocks.find(st => st.ticker === sel.dataset.convictionTicker);
       if (s) { s.conviction = sel.value; setDirty(true); }
       sel.style.color = convictionColor(sel.value);
-      resizeConvictionSelect(sel);
-      const rateLabel = sel.nextElementSibling;
-      const rateBtn   = rateLabel?.nextElementSibling;
-      const hide = sel.value !== '' ? 'none' : '';
-      if (rateLabel) rateLabel.style.display = hide;
-      if (rateBtn)   rateBtn.style.display   = hide;
+      sel.nextElementSibling.style.display = sel.value ? 'none' : '';
     });
   });
 
@@ -3126,7 +3141,7 @@ function bindPortfolioEvents() {
     });
   });
 
-  el.querySelectorAll('.cat-section').forEach(section => {
+  el.querySelectorAll('.cat-section[data-cat]:not([data-cat=""])').forEach(section => {
     section.addEventListener('dragover', e => {
       if (!draggingCat || draggingCat === section.dataset.cat) return;
       e.preventDefault();
@@ -3197,33 +3212,52 @@ let filterSignal = '';
 
 function applyFilter() {
   const q = filterQuery.toLowerCase();
-  const sig = filterSignal;
-  const active = q || sig;
+  const active = !!(q || filterSignal);
+  let total = 0;
   document.querySelectorAll('#portfolio .cat-section').forEach(section => {
-    let anyMatch = false;
-    section.querySelectorAll('.stock-item').forEach(item => {
-      const row = item.querySelector('.stock-row[data-ticker]');
-      if (!row) return;
-      const ticker = (row.dataset.ticker || '').toLowerCase();
-      const nameEl = row.querySelector('.stock-name');
-      const name = nameEl ? nameEl.textContent.toLowerCase() : '';
-      const textMatch = !q || ticker.includes(q) || name.includes(q);
-      const m = metrics[row.dataset.ticker] || {};
-      const sigMatch = !sig || (m.signal || '') === sig;
-      const match = textMatch && sigMatch;
-      item.style.display = match ? '' : 'none';
-      row.classList.toggle('filter-match', !!(active && match));
-      if (match) anyMatch = true;
+    const categoryMatch = (section.dataset.cat || 'Unassigned').toLowerCase().includes(q);
+    let count = 0;
+    const items = section.querySelectorAll('.stock-item');
+    items.forEach(item => {
+      const row = item.querySelector('.stock-row');
+      const ticker = row.dataset.ticker;
+      const match = (categoryMatch || ticker.toLowerCase().includes(q) ||
+        row.querySelector('.stock-name').textContent.toLowerCase().includes(q)) &&
+        (!filterSignal || metrics[ticker]?.signal === filterSignal);
+      item.hidden = !match;
+      if (match) count++;
     });
-    if (active) {
-      section.style.display = anyMatch ? '' : 'none';
-      if (anyMatch) section.classList.remove('collapsed');
-    } else {
-      section.style.display = '';
-      section.classList.toggle('collapsed', collapsedCats.has(section.dataset.cat));
-    }
+    total += count;
+    section.hidden = active && !count && !(categoryMatch && !filterSignal);
+    section.querySelector('.cat-count').textContent = active ? `${count} / ${items.length}` : items.length;
+    const collapsed = !active && collapsedCats.has(section.dataset.cat);
+    section.classList.toggle('collapsed', collapsed);
+    const toggle = section.querySelector('.cat-collapse-btn');
+    toggle.setAttribute('aria-expanded', String(!collapsed));
+    toggle.textContent = collapsed ? '▶' : '▼';
+    toggle.disabled = active;
   });
+  document.getElementById('collapse-all-btn').hidden = active;
+  document.getElementById('clear-filters').hidden = !active;
+  document.getElementById('search-filter').hidden = total > 0 || !q || !!filterSignal || newCategory.disabled;
+  const summary = document.getElementById('filter-summary');
+  summary.textContent = total ? `${total} of ${portfolio.stocks.length} stocks` : 'No matching stocks';
+  summary.hidden = !active;
 }
+
+function clearFilters() {
+  filterInp.value = filterQuery = '';
+  signalFilterEl.value = filterSignal = '';
+  applyFilter();
+}
+
+document.getElementById('search-filter').addEventListener('click', () => {
+  const query = filterQuery;
+  chooseTickerCategory('Choose a category', undefined, category => {
+    clearFilters();
+    focusCategory(category, query);
+  });
+});
 
 const filterInp = document.getElementById('filter-input');
 filterInp.addEventListener('input', () => {
@@ -3246,123 +3280,44 @@ signalFilterEl.addEventListener('change', () => {
 });
 
 // ---- search ----
-const inp = document.getElementById('search-input');
-const sugg = document.getElementById('suggestions');
-let searchTimer = null, searchAbort = null;
-// Keyboard cursor in suggestions
-let suggItems = [], suggIdx = -1;
-
-inp.addEventListener('input', () => {
-  const q = inp.value.trim();
-  if (searchAbort) { searchAbort.abort(); searchAbort = null; }
-  clearTimeout(searchTimer);
-  suggIdx = -1;
-  if (q.length < 1) { sugg.style.display = 'none'; return; }
-  searchTimer = setTimeout(async () => {
-    const ctrl = new AbortController(); searchAbort = ctrl;
-    try {
-      const res = await fetch(`/api/search?q=${encodeURIComponent(q)}`, { signal: ctrl.signal });
-      const data = await res.json();
-      const quotes = (data.quotes || []).filter(q =>
-        q.quoteType !== 'OPTION' && q.quoteType !== 'FUTURE' && q.symbol);
-      if (quotes.length === 0) {
-        sugg.innerHTML = '<div class="sugg-item" style="color:#484f58;cursor:default">No results</div>';
-        suggItems = [];
-      } else {
-        sugg.innerHTML = quotes.map(q => {
-          const alreadyAdded = !!portfolio.stocks.find(s => s.ticker === q.symbol);
-          return `<div class="sugg-item${alreadyAdded ? ' already-added' : ''}"
-            data-symbol="${esc(q.symbol)}"
-            data-name="${esc(q.longname || q.shortname || q.symbol)}">
-  <span class="sugg-sym">${esc(q.symbol)}</span>
-  <span class="sugg-name">${esc(q.longname || q.shortname || '')}</span>
-  <span class="sugg-type">${esc(q.quoteType || '')}</span>
-  ${alreadyAdded
-    ? `<span class="sugg-already">✓ Déjà ajouté</span>`
-    : `<span class="sugg-change loading" data-sugg-ticker="${esc(q.symbol)}">…</span>`}
-</div>`;
-        }).join('');
-        suggItems = Array.from(sugg.querySelectorAll('.sugg-item[data-symbol]:not(.already-added)'));
-        suggItems.forEach(item => {
-          item.addEventListener('mousedown', e => {
-            e.preventDefault(); // prevent blur before click
-            pickStock(item.dataset.symbol, item.dataset.name);
-          });
-        });
-        // Fetch variations for search results in parallel
-        const symbols = quotes.map(q => q.symbol).join(',');
-        fetch(`/api/quotes?tickers=${encodeURIComponent(symbols)}`, { signal: ctrl.signal })
-          .then(r => r.json())
-          .then(qdata => {
-            for (const [ticker, q] of Object.entries(qdata)) {
-              const el = sugg.querySelector(`[data-sugg-ticker="${ticker}"]`);
-              if (!el) continue;
-              const sign = q.change >= 0 ? '+' : '';
-              const cls  = q.change >= 0 ? 'up' : 'down';
-              el.textContent = `${sign}${q.change.toFixed(2)}%`;
-              el.className = `sugg-change ${cls}`;
-            }
-          })
-          .catch(() => {
-            sugg.querySelectorAll('.sugg-change.loading').forEach(el => {
-              el.textContent = '';
-            });
-          });
-      }
-      sugg.style.display = 'block';
-    } catch (e) { if (e.name !== 'AbortError') console.error(e); }
-  }, 280);
-});
-
-inp.addEventListener('keydown', e => {
-  if (sugg.style.display === 'none') return;
-  if (e.key === 'ArrowDown') {
-    e.preventDefault();
-    suggIdx = Math.min(suggIdx + 1, suggItems.length - 1);
-    highlightSugg();
-  } else if (e.key === 'ArrowUp') {
-    e.preventDefault();
-    suggIdx = Math.max(suggIdx - 1, -1);
-    highlightSugg();
-  } else if (e.key === 'Enter' && suggIdx >= 0) {
-    e.preventDefault();
-    const item = suggItems[suggIdx];
-    if (item) pickStock(item.dataset.symbol, item.dataset.name);
-  } else if (e.key === 'Escape') {
-    sugg.style.display = 'none';
-    suggIdx = -1;
+const closeTickerSearch = initTickerSearch((ticker, name, field) => {
+  const existing = portfolio.stocks.find(s => s.ticker.toUpperCase() === ticker);
+  if (existing) {
+    revealStock(existing);
+    return;
   }
+  addStock(ticker, name, field.closest('.cat-section').dataset.cat);
 });
-
-function highlightSugg() {
-  suggItems.forEach((el, i) => el.classList.toggle('active', i === suggIdx));
-  if (suggIdx >= 0) suggItems[suggIdx].scrollIntoView({ block: 'nearest' });
-}
 
 document.addEventListener('click', e => {
   if (!e.target.closest('.search-wrap')) {
-    sugg.style.display = 'none';
-    suggIdx = -1;
     document.getElementById('charts-suggestions')?.style.setProperty('display', 'none');
     chartSuggIdx = -1;
   }
 });
 
-function pickStock(ticker, name) {
-  sugg.style.display = 'none';
-  inp.value = '';
-  suggIdx = -1;
-  const sorted = [...portfolio.categories].sort((a, b) => a.order - b.order);
-  const firstExpanded = sorted.find(c => !collapsedCats.has(c.name));
-  const targetCat = (firstExpanded || sorted[0])?.name || '';
-  addStock(ticker, name, targetCat);
+// ---- mutations ----
+function revealStock(stock, repeat = false) {
+  const category = portfolio.categories.some(c => c.name === stock.category) ? stock.category : '';
+  if (collapsedCats.delete(category)) localStorage.setItem('collapsedCats', JSON.stringify([...collapsedCats]));
+  render();
+  const row = document.querySelector(`#category-list [data-ticker="${CSS.escape(stock.ticker)}"]`);
+  if (row.closest('.stock-item').hidden) clearFilters();
+  row.classList.add('ticker-highlight');
+  if (repeat) focusCategory(category);
+  else {
+    row.querySelector('.sq-toggle').focus({ preventScroll: true });
+    row.scrollIntoView({ block: 'nearest' });
+  }
 }
 
-// ---- mutations ----
 function addStock(ticker, name, category) {
-  if (portfolio.stocks.find(s => s.ticker === ticker)) { toast('err', `${ticker} est déjà dans votre portfolio`); return; }
-  portfolio.stocks.push({ ticker, name, category: category || '', inPortfolio: false });
-  setDirty(true); render(); applyQuotes();
+  if (portfolio.stocks.some(s => s.ticker.toUpperCase() === ticker)) return;
+  const stock = { ticker, name, category, inPortfolio: false };
+  portfolio.stocks.push(stock);
+  setDirty(true);
+  revealStock(stock, true);
+  toast('ok', `${ticker} added to ${category || 'Unassigned'} · Watchlist`);
   if (!quotes[ticker]) {
     fetch(`/api/quotes?tickers=${encodeURIComponent(ticker)}`)
       .then(r => r.json())
@@ -3397,40 +3352,56 @@ function reorderStocks(stocks) {
   setDirty(true); render();
 }
 
-function moveStock(ticker, category) {
-  const s = portfolio.stocks.find(s => s.ticker === ticker);
-  if (s) s.category = category;
-  setDirty(true); render();
+function moveStock(ticker, category, reveal = false) {
+  const stock = portfolio.stocks.find(s => s.ticker === ticker);
+  if (!stock || stock.category === category) return;
+  stock.category = category;
+  setDirty(true);
+  if (reveal) revealStock(stock);
+  else render();
+  toast('ok', `${ticker} moved to ${category || 'Unassigned'}`);
 }
 
-function deleteStock(ticker) {
-  portfolio.stocks = portfolio.stocks.filter(s => s.ticker !== ticker);
-  setDirty(true); render();
+async function deleteStock(ticker) {
+  const stock = portfolio.stocks.find(s => s.ticker === ticker);
+  if (!stock || !await showConfirm(`Remove ${ticker}?`, `This will remove ${stock.name} and its notes from your list.`)) return;
+  portfolio.stocks = portfolio.stocks.filter(s => s !== stock);
+  setDirty(true);
+  render();
 }
 
-async function createCategory() {
-  const raw = (document.getElementById('ncat-input')?.value || '').trim();
+const newCategory = document.getElementById('ncat-input');
+const createButton = document.getElementById('create-category');
+newCategory.addEventListener('input', () => { createButton.hidden = !newCategory.value.trim(); });
+
+function createCategory() {
+  const raw = newCategory.value.trim();
   if (!raw) { toast('err', 'Category name is required'); return; }
   const emojiMatch = raw.match(/^([\p{Emoji}\s]+?)\s+(.+)$/u);
   const emoji = emojiMatch ? emojiMatch[1].trim() : '';
   const name  = emojiMatch ? emojiMatch[2].trim() : raw;
-  if (portfolio.categories.find(c => c.name === name)) { toast('err', 'Category already exists'); return; }
+  if (portfolio.categories.some(c => c.name.toLowerCase() === name.toLowerCase())) { toast('err', 'Category already exists'); return; }
   const minOrder = portfolio.categories.reduce((m, c) => Math.min(m, c.order), 0);
   portfolio.categories.push({ name, emoji, order: minOrder - 1 });
-  setDirty(true); render();
-  const inp = document.getElementById('ncat-input');
-  if (inp) inp.value = '';
+  newCategory.value = '';
+  createButton.hidden = true;
+  collapsedCats.delete(name);
+  localStorage.setItem('collapsedCats', JSON.stringify([...collapsedCats]));
+  clearFilters();
+  setDirty(true);
+  render();
+  focusCategory(name);
 }
 
 async function deleteCategory(name) {
   const count = portfolio.stocks.filter(s => s.category === name).length;
-  if (count > 0) {
-    const ok = await showConfirm(
-      `Delete "${name}"?`,
-      `This category contains ${count} stock${count > 1 ? 's' : ''} which will become unassigned.`
-    );
-    if (!ok) return;
-  }
+  const message = count
+    ? `${count} stock${count > 1 ? 's' : ''} will move to Unassigned. Their notes will be kept.`
+    : 'This category and its description will be removed.';
+  if (!await showConfirm(`Delete "${name}"?`, message)) return;
+  collapsedCats.delete(name);
+  if (count) collapsedCats.delete('');
+  localStorage.setItem('collapsedCats', JSON.stringify([...collapsedCats]));
   portfolio.categories = portfolio.categories.filter(c => c.name !== name);
   portfolio.stocks = portfolio.stocks.map(s => s.category === name ? { ...s, category: '' } : s);
   setDirty(true); render();
@@ -3466,6 +3437,15 @@ function startCategoryRename(span) {
     const emojiMatch = raw.match(/^([\p{Emoji}\s]+?)\s+(.+)$/u);
     const newEmoji = emojiMatch ? emojiMatch[1].trim() : (cat ? cat.emoji : '');
     const newName  = emojiMatch ? emojiMatch[2].trim() : raw;
+    if (portfolio.categories.some(c => c !== cat && c.name.toLowerCase() === newName.toLowerCase())) {
+      toast('err', 'Category already exists');
+      render();
+      return;
+    }
+    if (collapsedCats.delete(oldName)) {
+      collapsedCats.add(newName);
+      localStorage.setItem('collapsedCats', JSON.stringify([...collapsedCats]));
+    }
     if (cat) { cat.name = newName; cat.emoji = newEmoji; }
     portfolio.stocks = portfolio.stocks.map(s => s.category === oldName ? { ...s, category: newName } : s);
     setDirty(true); render();
@@ -3473,17 +3453,26 @@ function startCategoryRename(span) {
   input.addEventListener('blur', commit, { once: true });
   input.addEventListener('keydown', e => {
     if (e.key === 'Enter') { e.preventDefault(); input.blur(); }
-    if (e.key === 'Escape') { render(); input.removeEventListener('blur', commit); }
+    if (e.key === 'Escape') { input.removeEventListener('blur', commit); render(); }
   });
 }
 
 async function saveToGist() {
+  if (saving || !dirty) return;
+  saving = true;
   setDirty(false);
-  const [r1, r2] = await Promise.all([
-    fetch('/api/stocks', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(portfolio.stocks) }),
-    fetch('/api/categories', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(portfolio.categories) }),
-  ]);
-  if (!r1.ok || !r2.ok) { setDirty(true); toast('err', 'Save failed'); }
+  try {
+    const results = await Promise.allSettled(['stocks', 'categories'].map(key =>
+      fetch('/api/' + key, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(portfolio[key]) })
+    ));
+    if (results.some(r => r.status === 'rejected' || !r.value.ok)) {
+      dirty = true;
+      toast('err', 'Save incomplete. Please retry.');
+    } else if (!dirty) toast('ok', 'Portfolio saved');
+  } finally {
+    saving = false;
+    setDirty(dirty); // edits made while saving still need to be saved
+  }
 }
 
 function renderXGroups() {
@@ -3702,10 +3691,12 @@ let confirmResolve = null;
 function showConfirm(title, message) {
   document.getElementById('confirm-title').textContent = title;
   document.getElementById('confirm-message').textContent = message;
-  document.getElementById('confirm-modal').classList.add('open');
+  const modal = document.getElementById('confirm-modal');
+  modal.showModal();
   return new Promise(resolve => {
+    modal.oncancel = () => confirmResolve(false);
     confirmResolve = val => {
-      document.getElementById('confirm-modal').classList.remove('open');
+      modal.close();
       confirmResolve = null;
       resolve(val);
     };
@@ -3748,7 +3739,7 @@ const EMOJIS = [
 
 let emojiSuggItems = [], emojiSuggIdx = -1;
 
-// Use event delegation since #ncat-emoji is re-created on each render
+// Share emoji autocomplete between new categories and inline renames.
 document.getElementById('portfolio').addEventListener('input', e => {
   const isAdd = e.target.id === 'ncat-input';
   const isRename = e.target.classList.contains('cat-rename-input');
@@ -3821,6 +3812,7 @@ function pickEmoji(glyph, input) {
   const sugg = input.parentElement?.querySelector('.emoji-sugg');
   if (sugg) sugg.style.display = 'none';
   emojiSuggItems = []; emojiSuggIdx = -1;
+  if (input === newCategory) createButton.hidden = false;
   input.focus();
 }
 
@@ -3939,7 +3931,7 @@ let yuhStagedFiles = [];
 let vintedStagedFiles = [];
 
 loadUser();
-load();
+load().catch(() => toast('err', 'Could not load the portfolio. Reload to try again.'));
 loadPerfData();
 
 // Wire up TR file input via JS (more reliable than inline onchange)
