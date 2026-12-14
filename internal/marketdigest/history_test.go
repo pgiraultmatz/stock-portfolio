@@ -69,7 +69,7 @@ func TestNovemberPullbackEntriesAndRankChanges(t *testing.T) {
 			}
 		})
 	}
-	if strings.Contains(content, "NOUVEAU") || !strings.Contains(content, "width:100%;box-sizing:border-box") {
+	if strings.Contains(content, "NOUVEAU") || !strings.Contains(content, `<li class="watch"><div class="new-entry">`) {
 		t.Fatal("highlights must remain compact and without a new-entry label")
 	}
 }
@@ -132,7 +132,7 @@ func TestHistoryFirstRunUnchangedAndSectionMove(t *testing.T) {
 	e.Signal = "BUY"
 	o.Evaluations["MOVE"] = e
 	content := renderHistory(o)
-	if strings.Count(content, `class="new-entry"`) != 1 || !strings.Contains(content, "background-color:#edf7ef") {
+	if strings.Count(content, `class="new-entry"`) != 1 || !strings.Contains(content, `<li class="bullish"><div class="new-entry">`) {
 		t.Fatal("moving from sells to buys must highlight only its new section")
 	}
 	// A ticker present in one section can be new in another simultaneously.
@@ -140,7 +140,7 @@ func TestHistoryFirstRunUnchangedAndSectionMove(t *testing.T) {
 	e.Signal = "SELL"
 	o.Evaluations["DIP"] = e
 	content = renderHistory(o)
-	if strings.Count(content, `class="new-entry"`) != 2 || !strings.Contains(content, "background-color:#fdf0ef") {
+	if strings.Count(content, `class="new-entry"`) != 2 || !strings.Contains(content, `<li class="bearish"><div class="new-entry">`) {
 		t.Fatal("section membership was conflated across buy/sell/pullback lists")
 	}
 }
@@ -152,7 +152,7 @@ func TestHistoryEmptySectionsReentryAndRankingCutoff(t *testing.T) {
 	empty := RankingOptions{Evaluations: map[string]models.Evaluation{}}
 	o.Previous = SnapshotSections(empty, "scope")
 	content := renderHistory(o)
-	if strings.Count(content, `class="new-entry"`) != 4 || strings.Count(content, "background-color:#fdf6e7") != 2 {
+	if strings.Count(content, `class="new-entry"`) != 4 || strings.Count(content, `<li class="watch"><div class="new-entry">`) != 2 {
 		t.Fatal("reappearing entries or amber section highlights missing")
 	}
 	if !baseline.isNew(sectionBuys, "NEW") || baseline.isNew(sectionBuys, "KEEP") {
@@ -230,20 +230,20 @@ func TestHeatingUpUniverseAndHistory(t *testing.T) {
 		return GenerateMultiTimeframeReportWithChanges(nil, nil, nil, nil, 1.5, 3, nil, o.Changes, o)
 	}
 	result := render()
-	head, section, found := strings.Cut(result, "<h3>🔥 Ça chauffe</h3>")
-	section, _, ends := strings.Cut(section, "<h3>Opportunités en repli</h3>")
+	head, section, found := strings.Cut(result, "<h2>Fortes hausses</h2>")
+	section, _, ends := strings.Cut(section, `<h2 id="replis">Opportunités en repli</h2>`)
 	if !found || !ends || !strings.Contains(head, "Priorités à examiner") {
 		t.Fatal("missing or misplaced heating-up section")
 	}
 	next := section
 	for _, ticker := range strings.Fields("BE RGTI QBTS ALSO LIMIT") {
-		_, nextAfter, ok := strings.Cut(next, "<strong>"+ticker+" · W ")
+		_, nextAfter, ok := strings.Cut(next, "<strong>"+ticker+" · Semaine ")
 		if !ok {
 			t.Fatalf("missing or out of order: %s", ticker)
 		}
 		next = nextAfter
 	}
-	if strings.Count(section, "<li>") != 5 || strings.Count(section, "Prise partielle") != 1 || strings.Contains(section, "Nouveau") || !strings.Contains(section, "Watch &lt;test&gt;") || !strings.Contains(section, "-1.00%") {
+	if strings.Count(section, "<li>") != 5 || strings.Contains(section, "Prise partielle") || strings.Contains(section, "Nouveau") || !strings.Contains(section, "Watch &lt;test&gt;") || !strings.Contains(section, "-1.00%") {
 		t.Fatal(section)
 	}
 	o.Previous = SnapshotSections(o, "test")
@@ -253,7 +253,7 @@ func TestHeatingUpUniverseAndHistory(t *testing.T) {
 	for ticker := range o.Changes {
 		delete(o.Changes, ticker)
 	}
-	if strings.Contains(render(), "Ça chauffe") {
+	if strings.Contains(render(), "Fortes hausses") {
 		t.Fatal("empty section rendered")
 	}
 	o.Previous = SnapshotSections(o, "test")

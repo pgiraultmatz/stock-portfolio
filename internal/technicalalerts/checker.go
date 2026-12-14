@@ -448,6 +448,9 @@ func (c *Client) FetchSeries(ctx context.Context, ticker string, timeframe Timef
 		return Series{}, fmt.Errorf("no chart data")
 	}
 	result := payload.Chart.Result[0]
+	if (ticker == "^VIX" || ticker == "SPY") && result.Meta.Symbol != ticker {
+		return Series{}, fmt.Errorf("mismatched benchmark %q", result.Meta.Symbol)
+	}
 	if len(result.Indicators.Quote) == 0 {
 		return Series{}, fmt.Errorf("no quote data")
 	}
@@ -465,6 +468,11 @@ func (c *Client) FetchSeries(ctx context.Context, ticker string, timeframe Timef
 	}
 	candles := make([]chartcalc.Candle, 0, n)
 	for i := 0; i < n; i++ {
+		// Yahoo inserts empty holiday rows in the VIX calendar. Never fill
+		// them with a previous close. The digest joins on actual SPY dates.
+		if ticker == "^VIX" && timeframe == Daily && quote.Open[i] == nil && quote.High[i] == nil && quote.Low[i] == nil && quote.Close[i] == nil {
+			continue
+		}
 		if quote.Open[i] == nil || quote.High[i] == nil || quote.Low[i] == nil || quote.Close[i] == nil {
 			return Series{}, fmt.Errorf("missing OHLC data at %s", time.Unix(result.Timestamp[i], 0).UTC().Format(time.RFC3339))
 		}
@@ -503,6 +511,7 @@ func (c *Client) chartURL(ticker string, timeframe Timeframe) string {
 }
 
 type yahooSeriesMeta struct {
+	Symbol             string  `json:"symbol"`
 	InstrumentType     string  `json:"instrumentType"`
 	Timezone           string  `json:"exchangeTimezoneName"`
 	RegularMarketPrice float64 `json:"regularMarketPrice"`

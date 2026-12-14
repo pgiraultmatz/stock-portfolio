@@ -276,7 +276,7 @@ func Evaluate(in Input, now time.Time) *models.Evaluation {
 		if in.Earnings == nil {
 			e.Warnings = append(e.Warnings, "Date de résultats inconnue")
 		} else if !in.Earnings.Before(now) && !in.Earnings.After(now.AddDate(0, 0, 7)) {
-			e.Warnings = append(e.Warnings, "WAIT EARNINGS")
+			e.Warnings = append(e.Warnings, WaitEarnings)
 			if e.Signal == "STRONG BUY" {
 				e.Signal = "BUY"
 			}

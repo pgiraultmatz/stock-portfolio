@@ -145,13 +145,7 @@ func validETFDivergenceCandles(c []chartcalc.Candle) bool {
 }
 
 func etfSector(stock models.Stock) string {
-	labels := map[string]string{
-		"VOO": "S&P 500", "QQQ": "Nasdaq 100", "SOXX": "Semi-conducteurs", "^SOX": "Semi-conducteurs",
-		"DRAM": "Mémoire", "XLE": "Énergie", "XLV": "Santé", "WHEA.SW": "Santé mondiale",
-		"XLP": "Consommation courante", "XLB": "Matériaux", "XLI": "Industrie", "XLU": "Services publics",
-		"XLK": "Technologie", "MCHI": "Chine", "IBIT": "Bitcoin", "XLF": "Finance",
-	}
-	if label, ok := labels[stock.Ticker]; ok {
+	if label := models.ETFLabel(stock.Ticker); label != "" {
 		return label
 	}
 	return stock.Name

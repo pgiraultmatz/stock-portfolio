@@ -94,7 +94,7 @@ jobs:
       - name: Check report
         id: report
         run: |
-          if [ -f "${{ steps.meta.outputs.OUTPUT_FILE }}" ]; then
+          if [ -s "${{ steps.meta.outputs.OUTPUT_FILE }}" ]; then
             echo "exists=true" >> $GITHUB_OUTPUT
           else
             echo "exists=false" >> $GITHUB_OUTPUT

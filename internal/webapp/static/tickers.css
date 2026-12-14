@@ -98,6 +98,13 @@ dialog::backdrop { background: #010409b8; }
 .destination-options button:disabled { opacity: .45; cursor: default; }
 .destination-options button:enabled:hover, .destination-options button:focus { color: #acd8ff; background: #213649; outline: none; }
 
+.position-weight, .position-weight label { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.position-weight { margin: 9px 0; gap: 8px 16px; font-size: 12px; color: #c9d5e3; }
+.position-weight input { width: 76px; padding: 5px 7px; font-size: 14px; border-radius: 5px; color: #e6edf3; border: 1px solid #38495e; background: #101721; }
+.position-weight span { color: #98a9bd; }
+.position-weight strong { color: #ffbd69; }
+.position-weight input:invalid { border-color: #ff8068; }
+
 @media (max-width: 1030px) {
   .stock-row { grid-template-columns: minmax(220px, 1fr) 150px 120px auto; gap: 3px 8px; }
   .stock-signals { grid-area: 2 / 1 / auto / -1; padding-left: 42px; }

@@ -11,6 +11,19 @@ import (
 	"stock-portfolio/internal/technicalalerts"
 )
 
+func TestTechnicalSortIsStableAcrossMixedSignalsWithSameRank(t *testing.T) {
+	a, b := models.Stock{Ticker: "A"}, models.Stock{Ticker: "B"}
+	alerts := []technicalalerts.Alert{
+		{Stock: a, Kind: technicalalerts.EMALoss, Period: 100},
+		{Stock: b, Kind: technicalalerts.EMAReclaim, Period: 50},
+		{Stock: a, Kind: technicalalerts.EMALoss, Period: 50},
+	}
+	sortTechnical(alerts)
+	if alerts[0].Stock.Ticker != "A" || alerts[0].Period != 50 || alerts[1].Period != 100 || alerts[2].Stock.Ticker != "B" {
+		t.Fatal(alerts)
+	}
+}
+
 func TestGenerateReportIncludesBothSections(t *testing.T) {
 	stock := models.Stock{Ticker: "MSFT", Name: "Microsoft", Category: "USA"}
 	html := GenerateReport(
@@ -31,21 +44,21 @@ func TestGenerateReportIncludesBothSections(t *testing.T) {
 		1.5,
 	)
 
-	for _, expected := range []string{"Market Signal Digest", "USA", "BULLISH RSI divergence", "EMA50 touch", "MSFT"} {
+	for _, expected := range []string{"Market Signal Digest", "USA", "Divergence RSI haussière", "EMA50 touchée", "MSFT"} {
 		if !strings.Contains(html, expected) {
 			t.Fatalf("expected report to contain %q", expected)
 		}
 	}
-	if !strings.Contains(html, `<span class="ticker">MSFT</span> <span class="muted">- Microsoft</span>`) {
+	if !strings.Contains(html, `<b>MSFT</b><small>Microsoft</small>`) {
 		t.Fatal("expected compact ticker and name format")
 	}
 	if strings.Contains(html, "Last close") {
 		t.Fatal("did not expect last close column")
 	}
-	if strings.Contains(html, `<li><span class="watch">EMA50 touch</span></li>`) {
+	if strings.Contains(html, `<li><span class="watch">EMA50 touchée</span></li>`) {
 		t.Fatal("expected table signals to be inline, not list items")
 	}
-	if got := strings.Count(html, `<span class="ticker">MSFT</span>`); got != 1 {
+	if got := strings.Count(html, `<b>MSFT</b>`); got != 1 {
 		t.Fatalf("expected one ticker row for grouped signals, got %d", got)
 	}
 }
@@ -121,7 +134,7 @@ func TestGenerateMultiTimeframeReportUsesDailyAndWeeklyColumns(t *testing.T) {
 		},
 	)
 
-	for _, expected := range []string{"Market Signal Digest -", "Daily", "Weekly", "+0.75%", "+4.25%", "EMA50 reclaim", "EMA200 touch"} {
+	for _, expected := range []string{"Market Signal Digest -", "Jour", "Semaine", "+0.75%", "+4.25%", "EMA50 reprise", "EMA200 touchée"} {
 		if !strings.Contains(html, expected) {
 			t.Fatalf("expected report to contain %q", expected)
 		}
@@ -131,7 +144,7 @@ func TestGenerateMultiTimeframeReportUsesDailyAndWeeklyColumns(t *testing.T) {
 			t.Fatalf("expected report to contain column class %q", expected)
 		}
 	}
-	if got := strings.Count(html, `<span class="ticker" style="color:#243043;font-size:14px">MSFT</span>`); got != 1 {
+	if got := strings.Count(html, `<b>MSFT</b>`); got != 1 {
 		t.Fatalf("expected one ticker row for multi-timeframe grouped signals, got %d", got)
 	}
 }
@@ -143,7 +156,7 @@ func TestDigestDivergencesInColumnAndCards(t *testing.T) {
 	}
 	opts := RankingOptions{Stocks: []models.Stock{stock}, Evaluations: map[string]models.Evaluation{"TEST": {Version: models.EvaluationVersion, Eligible: true, QuoteType: "ETF", Signal: "BUY", Score: 5, Warnings: []string{"Provisoire", "Date de résultats inconnue", "WAIT EARNINGS"}}}}
 	result := GenerateMultiTimeframeReportWithChanges([]divergencealerts.Alert{div("bearish")}, nil, []divergencealerts.Alert{div("bullish")}, nil, 1.5, 3, nil, nil, opts)
-	for _, want := range []string{`class="divergence-col" style="background:#f0f3f6;color:#637184;font-size:11px">Divergence`, `style="color:#e74c3c;background:#fff4f3;`, `style="color:#27ae60;background:#e8f5ed;`, "WAIT EARNINGS"} {
+	for _, want := range []string{`class="divergence-col">Divergence RSI`, `class="divergence bearish"`, `class="divergence bullish"`, "WAIT EARNINGS"} {
 		if !strings.Contains(result, want) {
 			t.Errorf("missing %q", want)
 		}
@@ -151,7 +164,7 @@ func TestDigestDivergencesInColumnAndCards(t *testing.T) {
 	if strings.Contains(result, "Provisoire") || strings.Contains(result, "Résultats inconnus") {
 		t.Fatal("unwanted warnings")
 	}
-	if strings.Count(result, "BEARISH RSI divergence") != 2 || strings.Count(result, "BULLISH RSI divergence") != 2 {
+	if strings.Count(result, "Divergence RSI baissière") != 2 || strings.Count(result, "Divergence RSI haussière") != 2 {
 		t.Fatal("divergences should occur once in card and once in divergence column")
 	}
 }

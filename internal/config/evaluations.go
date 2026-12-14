@@ -15,6 +15,10 @@ import (
 // mergeEvaluations preserves financial, calendar and unknown fields verbatim.
 // Each ticker's evaluation has its own date; refreshing it never refreshes financials.
 func mergeEvaluations(content []byte, evaluations map[string]models.Evaluation) ([]byte, error) {
+	return mergeDigest(content, evaluations, nil)
+}
+
+func mergeDigest(content []byte, evaluations map[string]models.Evaluation, profiles map[string]*models.CompanyProfile) ([]byte, error) {
 	root := map[string]json.RawMessage{}
 	if len(content) > 0 {
 		if err := json.Unmarshal(content, &root); err != nil {
@@ -51,7 +55,14 @@ func mergeEvaluations(content []byte, evaluations map[string]models.Evaluation) 
 			continue
 		}
 		signal, note := e.Badge()
-		for key, value := range map[string]any{"evaluation": e, "signal": signal, "signal_note": note} {
+		updates := map[string]any{"evaluation": e, "signal": signal, "signal_note": note}
+		if p := profiles[ticker]; p != nil && !p.CollectedAt.IsZero() && p.Sector != "" {
+			var cached models.CompanyProfile
+			if json.Unmarshal(fields["company_profile"], &cached) != nil || cached.CollectedAt.Before(p.CollectedAt) {
+				updates["company_profile"] = p
+			}
+		}
+		for key, value := range updates {
 			raw, err := json.Marshal(value)
 			if err != nil {
 				return nil, err
@@ -73,6 +84,10 @@ func mergeEvaluations(content []byte, evaluations map[string]models.Evaluation) 
 }
 
 func SaveEvaluations(ctx context.Context, evaluations map[string]models.Evaluation) error {
+	return SaveDigest(ctx, evaluations, nil)
+}
+
+func SaveDigest(ctx context.Context, evaluations map[string]models.Evaluation, profiles map[string]*models.CompanyProfile) error {
 	id := os.Getenv("GIST_ID")
 	if id == "" {
 		return nil
@@ -109,7 +124,7 @@ func SaveEvaluations(ctx context.Context, evaluations map[string]models.Evaluati
 	if file.Truncated {
 		return fmt.Errorf("stock-data response truncated; refusing to overwrite it")
 	}
-	content, err := mergeEvaluations([]byte(file.Content), evaluations)
+	content, err := mergeDigest([]byte(file.Content), evaluations, profiles)
 	if err != nil {
 		return err
 	}

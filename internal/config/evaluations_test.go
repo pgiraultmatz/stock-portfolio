@@ -112,3 +112,27 @@ func TestMergeEvaluationsRejectsMalformedData(t *testing.T) {
 		}
 	}
 }
+
+func TestDigestProfileKeepsSeparateTimestamp(t *testing.T) {
+	now := time.Now().UTC()
+	e := map[string]models.Evaluation{"A": {Version: models.EvaluationVersion, EvaluatedAt: now}}
+	p := map[string]*models.CompanyProfile{"A": {Sector: "Technology", Industry: "Semiconductors", CollectedAt: now}}
+	raw, err := mergeDigest([]byte(`{"updated_at":"2026-01-01T00:00:00Z","stocks":{"A":{"peg_ratio":1.3}}}`), e, p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	p["A"].Sector = "Old"
+	p["A"].CollectedAt = now.Add(-time.Hour)
+	again, err := mergeDigest(raw, e, p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var saved StockDataFile
+	if err = json.Unmarshal(again, &saved); err != nil {
+		t.Fatal(err)
+	}
+	a := saved.Stocks["A"]
+	if a.CompanyProfile == nil || a.CompanyProfile.Sector != "Technology" || a.CompanyProfile.Industry != "Semiconductors" || a.PEGRatio != 1.3 || saved.UpdatedAt.Format(time.DateOnly) != "2026-01-01" {
+		t.Fatal(string(again))
+	}
+}

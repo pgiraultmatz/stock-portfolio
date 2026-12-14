@@ -27,10 +27,11 @@ type SectionHistory struct {
 }
 
 func HistoryScope(timeframe string, dailyEMA, weeklyEMA float64, limit int) string {
-	return fmt.Sprintf("%s/%s/%g/%g/%d", models.EvaluationVersion, timeframe, dailyEMA, weeklyEMA, limit)
+	return fmt.Sprintf("%s/%s/%g/%g/%d/watchlist", models.EvaluationVersion, timeframe, dailyEMA, weeklyEMA, limit)
 }
 
 func SnapshotSections(options RankingOptions, scope string) *SectionHistory {
+	options = options.watchlist()
 	buys, sells, _ := rankEvaluations(options)
 	h := &SectionHistory{Version: historyVersion, Scope: scope, Sections: map[string][]string{}}
 	for name, picks := range map[string][]evaluationPick{

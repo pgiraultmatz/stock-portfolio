@@ -61,37 +61,20 @@ GH_TOKEN=ghp_xxx go run main.go
 
 ### Market signal digest priorities
 
-The market signal digest replaces its bullish/bearish counts with up to three
-buy/reinforcement candidates and three trim/exit candidates. Buy candidates include
-holdings and watchlist entries; trim/exit candidates only include holdings
-(`inPortfolio: false` excludes a stock; an omitted flag retains the existing
-held-by-default convention). Detailed technical tables remain below the top lists.
+The digest ranks watchlist candidates outside the portfolio by swing signal, then score.
+The default is ten candidates on each side. Use the following command to show
+five. The separate **Suivi des positions** section covers all held equities
+and ETFs regardless of rank. See [position reviews](#position-reviews-in-the-market-signal-digest).
 
-To show up to five candidates per side:
+The GitHub Actions workflow uses the complete HTML digest as the email body
+and uploads that same file as the report artifact. Each holding has one row
+with its swing score, entry verdict, position decision, reason and support
+level when available. Open a decision in a browser to see the financial and
+technical indicators.
 
 ```bash
 go run ./cmd/stock-checker -check-market-digest -market-digest-timeframe both -market-digest-top 5
 ```
-
-The existing workflow needs no change for the default top three. Add
-`-market-digest-top 5` to its stock-checker invocation to select five instead.
-
-Ranking groups EMA crossings and breakouts into a structure family, and RSI,
-MACD and divergences into a momentum family. Each family contributes at most once
-per timeframe. Directional candidates require both families; daily/weekly
-agreement receives a bonus, contrary signals reduce the score, and contrary
-weekly structure excludes the candidate. EMA proximity alone does not qualify.
-Recent signals break score ties; weaker configurations do not fill empty slots.
-
-Technical signals expire after 7 calendar days (daily) or 21 (weekly); divergence
-pivots expire after 14 or 42 days respectively. Missing and future timestamps are
-excluded from ranking. An overbought bearish RSI divergence with positive structure
-and no bullish momentum confirmation can instead produce a trim candidate.
-Each candidate shows its evidence and date, not an inflated indicator count.
-
-This is a technical review heuristic, not a calibrated probability or an automatic
-trading instruction. Financial metrics do not change this ranking; position size
-and tax considerations are not included.
 
 ### Standalone financial review
 
@@ -377,8 +360,10 @@ make run ADDR=:9000
 The market digest defaults to `-market-digest-timeframe both` and
 `-market-digest-top 10`; explicit limits 3 and 5 remain supported. It scans all
 configured equities and ETFs, including watchlist entries, even without a new
-technical alert. Other instruments remain in the technical tables. The sell
-column labels watchlist candidates “À éviter”. Lists are never padded with HOLD.
+technical alert. Held tickers appear once in **Suivi des positions**. The rotation
+shortlist, rankings, heating-up list, pullbacks, reversals and technical tables
+cover the remaining watchlist. Filtering happens before ranking limits and alert
+counts are applied. Lists are never padded with HOLD.
 
 The daily report and market digest use the same versioned `swing-v1` evaluation.
 The portfolio displays that saved snapshot, its Toronto timestamp, components,
@@ -426,13 +411,160 @@ extreme badges at BUY/SELL. Earnings within the next seven days add WAIT EARNING
 and cap STRONG BUY at BUY without removing the candidate. Past earnings do not
 trigger this warning. Ranking uses the final badge strength, then score, then ticker.
 
-The digest saves only evaluation fields in `stock-data.json`, preserving other
+#### Sector rotation in the Market Signal Digest
+
+The daily, weekly and combined reports open with the same assessment of
+completed US sessions. The digest reuses daily histories and requests each
+missing benchmark once, outside the watchlist and ranking. For each of 5 and
+20 SPY sessions, the report compares equal-weighted defensive (XLP, XLV, XLU)
+and offensive (XLK, XLY, XLI) baskets. Leadership requires two of three funds
+to beat SPY and the basket to beat its counterpart. A tie has no leader.
+SOXX is shown separately when available. Missing VIX, SPY or any required
+sector comparison gives only **Indisponible** in this section.
+
+- Below VIX 19, defensive leadership over 5 sessions prompts a rotation watch.
+  Leadership over both periods confirms the relative rotation. Otherwise the
+  market is calm.
+- Between 19 and 25 inclusive, the summary names the 5-session leader, if any.
+- Above 25, a stable or rising VIX over 5 sessions calls for caution. A falling
+  VIX prompts a rebound watch until both horizons show offensive leadership.
+
+The table shows up to three outperformers from the leading basket by 5-session
+excess return, or the strongest individual sectors if leadership is mixed.
+The watchlist section requires a clear 5-session leader. It includes up to
+three eligible BUY or STRONG BUY equities outside the portfolio with a
+matching sector and profile, positive 20-session excess return and an entry
+verdict. Calm markets produce no picks, caution allows defensive picks only,
+and a rebound watch allows offensive picks only. Immediate entries come
+first, then higher scores and ticker order. Earnings retain priority.
+These descriptive rules leave individual verdicts and swing ranks unchanged.
+
+#### Position reviews in the Market Signal Digest
+
+The daily, weekly and combined reports show **Suivi des positions** above the
+rankings. Each holding appears once. The digest lists
+positions from most to least favorable (REINFORCE, HOLD, MONITOR, TRIM,
+REDUCE, EXIT). Unavailable decisions appear last. Within a decision, higher
+swing scores come first, missing scores come last and tied scores are sorted
+by ticker.
+Each row gives the entry assessment and the decision for someone already
+holding the instrument. BUY candidates use the entry timing rules below.
+Other eligible tickers show **Attendre** or **Pas d’achat** according to
+the swing direction, with the earnings warning taking precedence.
+An omitted `inPortfolio` means held. Explicit `false` excludes a ticker from
+the review. The position decision never changes the score, buy timing,
+saved evaluation or daily report. Reviews require the same closed daily data
+as entry timing, even when fundamentals are missing. Invalid or unfinished
+daily series give **Indisponible**.
+
+The first step uses the last completed daily close. A distribution day
+requires a fall of at least 0.5 ATR14 on volume at least 1.5 times the
+previous 20-session average. Support is the low of the preceding 20 sessions.
+Both measures exclude the signal bar.
+
+1. The technical **EXIT** alert requires two consecutive closes below the
+   respective EMA50, the last close below EMA20, RSI14 ≤45, MACD below its
+   signal and either broken support or EMA20 below EMA50.
+2. **REDUCE** requires those closes plus weak MACD, broken support, distribution
+   or underperformance versus SPY over both 5 and 20 sessions. Closing below
+   both EMA20 and support on a distribution day also qualifies immediately.
+3. **TRIM** requires distribution while still extended
+   (more than 2 ATR above EMA20, or at least 1 ATR above EMA20 and 3 above
+   EMA50 with RSI ≥65).
+4. **MONITOR** flags extension, a bearish RSI divergence, distribution,
+   broken support, a close below both EMAs or confirmed weakness. Falling
+   volume during a rise and rising volatility can add evidence when momentum
+   weakens. **HOLD** covers other valid closes.
+
+The second step combines this alert with equity fundamentals. Each decision
+shows the supporting technical evidence. ETFs retain their technical indication. These experimental rules never place orders.
+
+- Financial evidence must match the evaluated close and use company data
+  collected within 24 hours. This is the retrieval time, not the reporting
+  period. The valuation score comes from the existing PEG, PSG and EV/gross
+  profit buckets, with at least two usable ratios. Operating quality tracks
+  the signs of operating margin, revenue growth and free cash flow.
+- **HOLD under review** replaces technical REDUCE or EXIT when all three
+  quality measures, net margin and operating cash flow are positive, valuation
+  is at least neutral, support holds and there is no distribution. A support
+  broken yesterday and still unrecovered also prevents this override. These
+  positions stay in the detailed table with a level to reassess.
+- **EXIT** on an equity requires the technical EXIT alert, a lost support
+  and negative operating quality together with a net loss, nonpositive
+  operating cash flow or unfavorable valuation. Other unresolved technical
+  EXIT alerts become **REDUCE**. Missing financial evidence preserves
+  technical warnings and restricts EXIT to REDUCE.
+- **REINFORCE** requires healthy fundamentals, a technical HOLD, a swing
+  BUY or STRONG BUY, daily score +2, positive weekly score and confirmed BUY
+  entry. The price must be above both EMAs after closing at or below EMA20
+  in the prior five sessions. A missing earnings date or earnings within seven
+  days blocks reinforcement. A fresh weekly candle may still be provisional.
+- A technical TRIM or MONITOR keeps its original
+  meaning. The published technical-only backtest does not validate this
+  combined rule. Historical replays require financial snapshots available
+  on each observation date.
+
+Personal weights and limits remain optional tracking fields in the editor.
+Neither affects the Digest, including reinforcement eligibility, ordering
+or displayed details. Entry and position labels are independent of the
+investor's cost basis and unrealized return.
+
+#### Entry timing in the Market Signal Digest
+
+In daily, weekly and combined digests, Top BUY and STRONG BUY cards show a
+single entry verdict in place of the repeated swing label. This leaves the swing score, ranking, section
+history, daily report and saved evaluations unchanged. Prices use the listing's
+quote units. The following rules are initial heuristics, pending validation.
+
+1. **WAIT EARNINGS** takes priority whenever the shared seven-day warning is
+   present. An unknown earnings date does not trigger this warning.
+2. **Indisponible** appears when the latest daily session is unfinished, its
+   closing status is unclear, the history is invalid, ATR is zero or any of the
+   last 21 sessions lacks positive volume. A provisional weekly candle alone
+   does not suppress the daily entry assessment.
+3. **WAIT PULLBACK** applies above EMA20 by more than 2 ATR, on an active
+   weekly bearish RSI divergence, or on a recent daily bearish divergence with
+   RSI ≥65 or at least 1 ATR above EMA20. At least 1 ATR above EMA20 also
+   triggers a wait if RSI >75, or if RSI ≥65 and price is at least 3 ATR above
+   EMA50. The zone uses EMA20, then EMA50, then the prior 20-session low,
+   taking the first level below price. Its half-width is capped at 0.5 ATR,
+   half the gap to the close and half the level.
+4. **WATCH BREAKOUT** applies below either moving average, within 1 ATR below
+   the previous 20-session high, or above that high with volume below 1.5×
+   the previous 20-session average. Both baselines exclude the signal bar.
+5. **BUY** shows the breakout level after a confirmed close or the nearest
+   support among the two EMAs and the prior 20-session low.
+
+ATR14 uses Wilder smoothing with the first 14 true ranges that have a prior
+close. The digest reuses the same daily and weekly RSI divergence alerts in
+all three modes. The digest reuses daily SPY and ^VIX histories or requests
+each missing benchmark once. The VIX change uses five completed SPY sessions,
+matching exchange-local dates even when the index has extra holiday rows.
+
+The digest looks up sector and industry by exact Yahoo equity symbol, with a
+30-day company_profile cache separate from financial freshness. User categories
+are untouched. Known ETFs use the rotation table labels. Broad funds use their
+index label and observed beta. For US listings, beta uses up to 126 matching
+daily returns versus SPY (minimum 60, both dates must match). Relative strength
+is the difference in price returns over 20 SPY sessions, in percentage points.
+Sector or industry and beta (≤0.8 defensive, ≥1.2 offensive) each contribute
+one vote to a five-level profile. Opposing votes cancel.
+
+When VIX is above 25 and rising over five sessions, an offensive candidate
+lagging SPY must confirm a breakout before an otherwise eligible BUY. Existing
+confirmed breakouts and technical waits are preserved. Falling elevated VIX
+can reinforce an offensive leader's explanation, as can low VIX (<19) for
+a defensive leader. Missing comparisons leave technical timing unchanged.
+These are experimental rules, with no per-ticker VIX backtest.
+
+The digest saves evaluations, signal fields and company profiles in `stock-data.json`, preserving other
 stocks, financial data, unknown fields, the macro calendar and the financial refresh
 timestamp. Each evaluation carries its own timestamp. Use `-no-save-gist` for a
 local preview without updating stored evaluations or sending email, for example:
 
 ```sh
-go run ./cmd/stock-checker -check-market-digest -no-save-gist -timeout 12m -market-digest-output /tmp/market-digest-preview.html
+go run ./cmd/stock-checker -check-market-digest -no-save-gist -timeout 12m \
+  -market-digest-output /tmp/market-digest-preview.html
 ```
 
 The digest also shows up to five **Retournements à surveiller** (three with
@@ -453,13 +585,10 @@ technical score. These are screening thresholds, not calibrated return forecasts
 The screen is not restricted to AI categories and does not guarantee any ticker
 will qualify. It never changes the swing score, badge, or top-buy/sell ordering.
 Up to 15 candidates, independently of the main buy/sell ranking limit, are ranked by drawdown,
-then valuation score, then ticker. A ticker may also appear in the main ranking with
-its unchanged signal; the additional card is labeled **Entrée anticipée · risque
-élevé**, with the drawdown and earnings warning. A negative net margin no longer
-excludes an otherwise qualifying company, but adds **Résultat net négatif — à
-examiner**. Missing or invalid operating margin never qualifies. This screen
-does not assume that every net loss is exceptional; the swing fundamental
-score still uses net margin. Missing
+then valuation score, then ticker. Cards show the drawdown and any earnings
+warning. The fundamental score uses the company's net margin. The pullback
+screen uses operating margin. A negative net margin is flagged as
+**Perte nette de l’entreprise**. Missing
 pullback data in older snapshots is not inferred or treated as a qualifying dip;
 it is populated by the next report generation.
 
@@ -479,7 +608,8 @@ rank changes in the same section: `▲ 3` means three places higher, `▼ 2` mea
 two places lower. The tooltip shows the previous and current ranks. New entries,
 unchanged ranks and runs without a comparable baseline have no arrow. Movement
 describes ranking position, not price performance or a change in recommendation.
-The existing version 1 cache already stores rank order and remains compatible.
+The version 1 cache stores rank order. The watchlist-only rankings use a
+separate scope so the first run starts a fresh comparison baseline.
 
 The first run establishes a baseline without highlighting everything. Local
 generations save section membership beside the HTML as `<output>.state.json`;

@@ -17,6 +17,7 @@ import (
 	"stock-portfolio/internal/ai"
 	"stock-portfolio/internal/alerts"
 	"stock-portfolio/internal/config"
+	"stock-portfolio/internal/decisions"
 	"stock-portfolio/internal/divergencealerts"
 	"stock-portfolio/internal/emaalerts"
 	"stock-portfolio/internal/macro"
@@ -467,6 +468,7 @@ func runFullReport(ctx context.Context, cfg *config.Config, outputPath, promptOu
 	now := time.Now()
 	skipped := 0
 	for _, r := range results {
+		r.CompanyProfile = existing[r.Stock.Ticker].CompanyProfile
 		if f, ok := existing[r.Stock.Ticker]; ok && f.NextEarnings != "" {
 			t, err := time.Parse(time.RFC3339, f.NextEarnings)
 			if err == nil && t.After(now) {
@@ -968,20 +970,52 @@ func runMarketDigest(ctx context.Context, cfg *config.Config, outputPath string,
 	if err != nil {
 		return err
 	}
+	profiles := digestProfiles(ctx, snapshot.Results, cfg.Concurrency, time.Now(), yahoo.NewClient(cfg.YahooAPI).GetCompanyProfile, logger)
+	asOf := time.Now()
+	market, rotation := digestMarket(ctx, snapshot, technicalalerts.NewClient(cfg.YahooAPI), asOf, logger)
+	if err := ctx.Err(); err != nil {
+		return err
+	}
 	var dd, wd []divergencealerts.Alert
 	var dt, wt []technicalalerts.Alert
 	changes := map[string]marketdigest.ChangeSummary{}
-	options := marketdigest.RankingOptions{Limit: topCount, Now: time.Now(), Stocks: cfg.Stocks, Evaluations: map[string]models.Evaluation{}, Previous: previous, Changes: changes}
+	options := marketdigest.RankingOptions{
+		Rotation: rotation,
+		Limit:    topCount, Now: asOf, Stocks: cfg.Stocks, Previous: previous, Changes: changes,
+		Evaluations: map[string]models.Evaluation{}, EntryTimings: map[string]decisions.EntryTiming{},
+		ExitTimings: map[string]decisions.ExitTiming{},
+	}
 	for _, r := range snapshot.Results {
 		ticker := r.Stock.Ticker
-		d, w := snapshot.Daily[ticker].Candles, snapshot.Weekly[ticker].Candles
-		dd = append(dd, divergencealerts.RecentDailyCandles(r.Stock, d, options.Now)...)
-		wd = append(wd, divergencealerts.CheckCandles(r.Stock, w)...)
+		daily := snapshot.Daily[ticker]
+		d, w := daily.Candles, snapshot.Weekly[ticker].Candles
+		dailyDivs := divergencealerts.RecentDailyCandles(r.Stock, d, options.Now)
+		weeklyDivs := divergencealerts.CheckCandles(r.Stock, w)
+		dd = append(dd, dailyDivs...)
+		wd = append(wd, weeklyDivs...)
 		dt = append(dt, technicalalerts.CheckCandles(r.Stock, technicalalerts.Daily, d, emaThreshold)...)
 		wt = append(wt, technicalalerts.CheckCandles(r.Stock, technicalalerts.Weekly, w, weeklyEMAThreshold)...)
 		e := r.Evaluation
 		options.Evaluations[ticker] = *e
-		changes[ticker] = marketdigest.RollingChanges(d, snapshot.Daily[ticker].Timezone, options.Now)
+		changes[ticker] = marketdigest.RollingChanges(d, daily.Timezone, options.Now)
+		buy := e.Eligible && (e.Signal == "BUY" || e.Signal == "STRONG BUY")
+		held := r.Stock.IsInPortfolio() && (e.QuoteType == "EQUITY" || e.QuoteType == "ETF")
+		if buy || held {
+			series := decisionSeries(daily)
+			exposure := market.Exposure(ticker, e.QuoteType, profiles[ticker], series, options.Now)
+			bearish := decisions.BearishDivergences{
+				Daily: hasBearishDivergence(dailyDivs), Weekly: hasBearishDivergence(weeklyDivs),
+			}
+			if buy {
+				options.EntryTimings[ticker] = decisions.AssessMarketEntry(series, options.Now, bearish, exposure, market.VIX)
+			}
+			if held {
+				options.ExitTimings[ticker] = decisions.AssessPosition(decisions.PositionInput{
+					Result: r, Daily: series, Bearish: bearish, Exposure: exposure,
+					VIX: market.VIX, Entry: options.EntryTimings[ticker],
+				}, options.Now)
+			}
+		}
 	}
 	var html string
 	if timeframeValue == "both" {
@@ -995,7 +1029,7 @@ func runMarketDigest(ctx context.Context, cfg *config.Config, outputPath string,
 		return fmt.Errorf("writing market signal digest: %w", err)
 	}
 	if saveGist {
-		if err := config.SaveEvaluations(ctx, options.Evaluations); err != nil {
+		if err := config.SaveDigest(ctx, options.Evaluations, profiles); err != nil {
 			return fmt.Errorf("saving shared evaluations (report written): %w", err)
 		}
 	}
@@ -1004,6 +1038,15 @@ func runMarketDigest(ctx context.Context, cfg *config.Config, outputPath string,
 	}
 	logger.Info("market signal digest written", "path", outputPath)
 	return nil
+}
+
+func hasBearishDivergence(alerts []divergencealerts.Alert) bool {
+	for _, alert := range alerts {
+		if alert.Divergence.Kind == "bearish" {
+			return true
+		}
+	}
+	return false
 }
 
 func collectTechnicalAlerts(ctx context.Context, cfg *config.Config, statePath string, timeframe technicalalerts.Timeframe, emaThresholdPercent float64, logger *slog.Logger) ([]technicalalerts.Alert, error) {

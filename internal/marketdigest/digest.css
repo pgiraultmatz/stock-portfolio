@@ -1,0 +1,126 @@
+body{margin:0;background:#f2f5f9}
+.digest{font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#203652;font-variant-numeric:tabular-nums;max-width:1020px;padding:24px;margin:auto;overflow-wrap:anywhere}
+h1,h2,h3,p,ol,ul{margin:0;padding:0}
+h1,h2,h3{line-height:1.25;letter-spacing:-.025em}
+h1{font-size:28px;color:white}
+h2{margin:32px 0 6px;font-size:22px;color:#132c4b}
+h3{font-size:16px;margin:22px 0 9px}
+a{color:#155799;text-decoration:none}
+a:hover{text-decoration:underline}
+[id]{scroll-margin-top:60px}
+#haut{scroll-margin-top:0}
+.mast{padding:24px;background:#102944;border-radius:14px 14px 0 0;color:white}
+.mark{display:inline-block;margin-right:12px}
+.mark i{display:inline-block;background:#53dfc3;width:5px;height:10px;margin-right:3px;border-radius:2px}
+.mark i+i{height:22px}
+.mark i+i+i{height:16px}
+.edition{float:right;text-align:right;font-size:13px;color:#c9d8e8}
+.edition b{color:white}
+.edition span{display:block}
+.jump{position:sticky;top:0;z-index:1;background:#1b3958;border-radius:0 0 14px 14px;padding:0 12px}
+.jump a{display:inline-block;color:#eff7ff;font-size:13px;font-weight:600;padding:12px}
+.jump a:hover{background:#2a4969;text-decoration:none}
+.cat-count,.muted,small,.score,.exposure,.change{color:#53677e;font-size:13px;letter-spacing:0;font-weight:400}
+.cat-count{display:inline-block;font-size:12px;margin-left:5px;vertical-align:middle}
+small{display:block;font-size:12px;margin-top:4px}
+table{width:100%;border-spacing:0;background:white;border-radius:10px;overflow:hidden}
+th,td{text-align:left;padding:13px 15px;vertical-align:top}
+th{color:#455e77;background:#e7eef6;font-size:12px}
+td{border-bottom:1px solid #e4eaf1;font-size:13px}
+tr:last-child>td{border:0}
+.rotation,.surges,.signal-table,.holdings{background:white;border:1px solid #dbe4ed;border-radius:12px}
+.rotation{padding:20px;margin-top:16px}
+.regime{display:table;width:100%;table-layout:fixed}
+.regime>div{display:table-cell;vertical-align:middle}
+.regime>div+div{padding-left:18px}
+.regime>div>strong{font-size:20px;letter-spacing:-.025em}
+.vix{margin-top:5px}
+.regime p,.candidate{margin-top:8px;font-size:13px}
+.sectors th,.sectors td{padding:9px;font-size:12px;vertical-align:middle}
+.sectors tr>*+*{white-space:nowrap;text-align:right;font-weight:600}
+.badge,.earnings-warning{display:inline-block;line-height:1.6;letter-spacing:.02em;max-width:100%;box-sizing:border-box}
+.holdings,.signal-table,.rankings,.top-picks{table-layout:fixed}
+.holdings{margin-top:12px}
+.holdings th:first-child{width:65px}
+.holdings th:nth-child(2){width:70px}
+.holdings th:nth-child(3){width:165px}
+.holdings td:first-child strong{font-size:14px}
+.cards strong{font-size:16px}
+.score{font-weight:600;font-size:12px;white-space:nowrap}
+.holdings th,.holdings td{padding:7px 10px;vertical-align:middle}
+.holdings td:nth-child(2){color:#435972;white-space:nowrap}
+.holdings summary{cursor:pointer;line-height:1.8}
+.holdings summary::marker{color:#60758c}
+.evidence{padding:8px 0 2px 16px}
+.holdings tbody tr:hover,.multi tbody tr:hover{background:#f5faff}
+.entry-timing,.pick-action{font-size:13px;line-height:1.65}
+.entry-timing small{color:#3f5871}
+.bullish,.above{color:#087554}
+.bearish,.below{color:#b12f43}
+.neutral{color:#496177}
+.watch,.drawdown{color:#885606}
+.rankings{background:transparent}
+.rankings td{padding:0;width:50%}
+.rankings td:first-child{padding-right:7px}
+.rankings td+td{padding-left:7px}
+.cards,.surges{list-style:none}
+.cards li{margin-bottom:10px}
+.cards li>div{border:1px solid #dbe4ed;border-left:4px solid currentColor;border-radius:10px;background:white;padding:13px 16px;font-size:13px}
+.cards .score{float:right;margin-top:3px}
+.cards .entry-timing,.cards .pick-action{color:#243e58;border-top:1px solid #dfe7ed;padding-top:8px;margin-top:8px}
+.entry-label{font-size:12px}
+.exposure,.change{margin-top:5px;font-size:12px}
+.bullish .new-entry,.divergence.bullish{background-color:#edf7ef}
+.bearish .new-entry,.divergence.bearish{background-color:#fdf0ef}
+.watch .new-entry{background-color:#fdf6e7}
+.rank-change{white-space:nowrap;font-size:12px}
+.surges,.reversal-picks{margin-top:14px}
+.surges li{padding:10px 16px;font-size:13px}
+.surges li+li{border-top:1px solid #e4eaf1}
+.reversal-picks ol{display:grid;grid-template-columns:repeat(2,1fr);column-gap:14px}
+.drawdown{font-weight:bold;margin-top:6px}
+.signal-table td,.signal-table small{font-size:12px}
+.signal-table td:first-child b{font-size:14px}
+.stock-col{width:23%}
+.divergence-col{width:22%}
+.divergence{padding:6px 8px;border-radius:5px;margin:3px 0;font-size:12px}
+.multi td>div{margin-top:4px}
+.multi td:empty:before{content:"—";color:#8795a4}
+.end{margin:26px 0 10px;color:#526579;font-size:12px}
+.end a{float:right}
+@media(max-width:880px){
+.digest{padding:12px}
+.holdings th:first-child{width:52px}
+.holdings th:nth-child(2){width:56px}
+.holdings th:nth-child(3){width:153px}
+.holdings th,.holdings td{padding:7px 6px}
+}
+@media(max-width:760px){
+.mast{padding:18px 14px}
+h1{font-size:22px}
+.edition{float:none;text-align:left;font-size:12px;margin-bottom:7px}
+.edition span{display:inline-block}
+.edition span:before{content:"· "}
+.jump{padding:0 4px;text-align:center}
+.jump a{font-size:12px;padding:11px 5px}
+.rotation{padding:14px}
+.regime,.regime>div,.rankings,.rankings tbody,.rankings tr,.rankings td{display:block;width:auto}
+.regime>div+div{padding:12px 0 0}
+.sectors td,.sectors th{padding:6px 4px;font-size:11px}
+.holdings,.multi,.holdings tbody,.multi tbody,.holdings tr,.multi tr,.holdings td,.multi td{display:block}
+.holdings,.multi{border:0;background:none}
+.holdings thead,.multi thead{display:none}
+.holdings tr,.multi tr{margin-bottom:7px;padding:10px 12px;background:white;border:1px solid #dbe4ed;border-radius:10px}
+.holdings td,.multi td{padding:0;border:0}
+.holdings td:nth-child(-n+3){display:inline-block;margin-right:10px}
+.holdings td:nth-child(3){margin-right:0}
+.holdings td:nth-child(4),.multi td+td{margin-top:4px}
+.multi td:nth-child(3):before,.multi td:nth-child(4):before{display:inline-block;color:#53677e;min-width:65px;font-size:12px}
+.multi td:empty{display:none}
+.multi td:nth-child(3):before{content:"Jour"}
+.multi td:nth-child(4):before{content:"Semaine"}
+.rankings td:first-child,.rankings td+td{padding:0}
+.reversal-picks ol{display:block}
+}
+@media(max-width:360px){.jump a{padding:10px 3px;font-size:11px}.mast{padding:15px 12px}h1{font-size:20px}.edition{font-size:11px}}
+@media print{.jump,.end a{display:none}tr,.cards li{break-inside:avoid}h2,h3{break-after:avoid}.mast{background:white}h1,.edition,.edition b{color:#102944}}

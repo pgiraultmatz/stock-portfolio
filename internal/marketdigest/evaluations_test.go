@@ -173,7 +173,7 @@ func TestPullbackRankingIsIndependentAndDoesNotFillWithInvalidCandidates(t *test
 		t.Fatal("largest qualifying drawdown must take priority")
 	}
 	content := GenerateMultiTimeframeReportWithChanges(nil, nil, nil, nil, 1.5, 3, nil, nil, o)
-	if !strings.Contains(content, "Opportunités en repli") || strings.Contains(content, "Entrée anticipée · risque élevé") || !strings.Contains(content, "Repli −20.0%") || !strings.Contains(content, "DIP11 — LIGHT TRIM") || !strings.Contains(content, "Résultat net négatif — à examiner") {
+	if !strings.Contains(content, "Opportunités en repli") || strings.Contains(content, "Entrée anticipée · risque élevé") || !strings.Contains(content, "Repli −20.0%") || !strings.Contains(content, "DIP11 — LIGHT TRIM") || !strings.Contains(content, "Perte nette de l’entreprise") {
 		t.Fatal("missing pullback context or changed signal")
 	}
 }

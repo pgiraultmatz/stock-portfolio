@@ -36,12 +36,18 @@ import (
 var staticFiles embed.FS
 
 type Stock struct {
-	Ticker      string `json:"ticker"`
-	Name        string `json:"name"`
-	Category    string `json:"category"`
-	Note        string `json:"note,omitempty"`
-	Conviction  string `json:"conviction,omitempty"`
-	InPortfolio *bool  `json:"inPortfolio,omitempty"`
+	Ticker       string  `json:"ticker"`
+	Name         string  `json:"name"`
+	Category     string  `json:"category"`
+	Note         string  `json:"note,omitempty"`
+	Conviction   string  `json:"conviction,omitempty"`
+	InPortfolio  *bool   `json:"inPortfolio,omitempty"`
+	WeightPct    float64 `json:"weightPct,omitempty" dynamodbav:"WeightPct,omitempty"`
+	MaxWeightPct float64 `json:"maxWeightPct,omitempty" dynamodbav:"MaxWeightPct,omitempty"`
+}
+
+func (s Stock) validWeights() bool {
+	return s.WeightPct >= 0 && s.WeightPct <= 100 && s.MaxWeightPct >= 0 && s.MaxWeightPct <= 100
 }
 
 type Category struct {
@@ -275,6 +281,10 @@ func (s *Server) postStock(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "ticker is required", http.StatusBadRequest)
 		return
 	}
+	if !st.validWeights() {
+		http.Error(w, "weight and limit must be percentages between 0 and 100", http.StatusBadRequest)
+		return
+	}
 
 	if err := s.store.PutStock(r.Context(), userIDFromCtx(r), st); err != nil {
 		if errors.Is(err, ErrConflict) {
@@ -294,6 +304,12 @@ func (s *Server) putStocks(w http.ResponseWriter, r *http.Request) {
 	if err := json.NewDecoder(r.Body).Decode(&stocks); err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
+	}
+	for _, st := range stocks {
+		if !st.validWeights() {
+			http.Error(w, "weight and limit must be percentages between 0 and 100", http.StatusBadRequest)
+			return
+		}
 	}
 	if err := s.store.ReplaceStocks(r.Context(), userIDFromCtx(r), stocks); err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)

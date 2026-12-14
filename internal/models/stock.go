@@ -5,10 +5,28 @@ import "time"
 
 // Stock represents a stock or financial instrument to track.
 type Stock struct {
-	Ticker      string `json:"ticker" yaml:"ticker"`
-	Name        string `json:"name" yaml:"name"`
-	Category    string `json:"category" yaml:"category"`
-	InPortfolio *bool  `json:"inPortfolio,omitempty" yaml:"inPortfolio,omitempty"`
+	Ticker       string  `json:"ticker" yaml:"ticker"`
+	Name         string  `json:"name" yaml:"name"`
+	Category     string  `json:"category" yaml:"category"`
+	InPortfolio  *bool   `json:"inPortfolio,omitempty" yaml:"inPortfolio,omitempty"`
+	WeightPct    float64 `json:"weightPct,omitempty" yaml:"weightPct,omitempty"`
+	MaxWeightPct float64 `json:"maxWeightPct,omitempty" yaml:"maxWeightPct,omitempty"`
+}
+
+// AboveWeightLimit only compares explicitly supplied percentages.
+func (s Stock) AboveWeightLimit() bool {
+	return s.IsInPortfolio() && s.MaxWeightPct > 0 && s.WeightPct > s.MaxWeightPct && s.WeightPct <= 100
+}
+
+// CompanyProfile is provider metadata, independent of the user's categories.
+type CompanyProfile struct {
+	Sector      string    `json:"sector"`
+	Industry    string    `json:"industry,omitempty"`
+	CollectedAt time.Time `json:"collected_at"`
+}
+
+func (p *CompanyProfile) Fresh(now time.Time) bool {
+	return p != nil && p.Sector != "" && !p.CollectedAt.After(now) && now.Sub(p.CollectedAt) < 30*24*time.Hour
 }
 
 // IsInPortfolio returns true when the stock is in the portfolio (nil = true by default).
@@ -18,6 +36,7 @@ func (s Stock) IsInPortfolio() bool {
 
 // StockResult contains the analysis results for a stock.
 type StockResult struct {
+	CompanyProfile   *CompanyProfile
 	Evaluation       *Evaluation
 	FinancialQuality *FinancialQuality
 	Stock            Stock

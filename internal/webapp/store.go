@@ -274,13 +274,11 @@ func (d *DynamoStore) GetPortfolio(ctx context.Context, userID string) ([]Stock,
 			}
 			switch {
 			case strings.HasPrefix(sk.Value, "STOCK#"):
-				var s struct {
-					Ticker   string `dynamodbav:"Ticker"`
-					Name     string `dynamodbav:"Name"`
-					Category string `dynamodbav:"Category"`
+				var s Stock
+				if err := attributevalue.UnmarshalMap(item, &s); err != nil {
+					return nil, nil, err
 				}
-				attributevalue.UnmarshalMap(item, &s)
-				stocks = append(stocks, Stock{Ticker: s.Ticker, Name: s.Name, Category: s.Category})
+				stocks = append(stocks, s)
 			case strings.HasPrefix(sk.Value, "CATEGORY#"):
 				var c struct {
 					Name  string `dynamodbav:"Name"`
@@ -299,11 +297,18 @@ func (d *DynamoStore) GetPortfolio(ctx context.Context, userID string) ([]Stock,
 	return stocks, cats, nil
 }
 
+func stockItem(pk string, s Stock) (map[string]types.AttributeValue, error) {
+	item, err := attributevalue.MarshalMap(s)
+	if err != nil {
+		return nil, err
+	}
+	item["PK"] = &types.AttributeValueMemberS{Value: pk}
+	item["SK"] = &types.AttributeValueMemberS{Value: "STOCK#" + s.Ticker}
+	return item, nil
+}
+
 func (d *DynamoStore) PutStock(ctx context.Context, userID string, s Stock) error {
-	item, err := attributevalue.MarshalMap(map[string]any{
-		"PK": "USER#" + userID, "SK": "STOCK#" + s.Ticker,
-		"Ticker": s.Ticker, "Name": s.Name, "Category": s.Category,
-	})
+	item, err := stockItem("USER#"+userID, s)
 	if err != nil {
 		return err
 	}
@@ -381,10 +386,10 @@ func (d *DynamoStore) ReplaceStocks(ctx context.Context, userID string, stocks [
 	if len(stocks) > 0 {
 		puts := make([]types.WriteRequest, len(stocks))
 		for i, s := range stocks {
-			item, _ := attributevalue.MarshalMap(map[string]any{
-				"PK": pk, "SK": "STOCK#" + s.Ticker,
-				"Ticker": s.Ticker, "Name": s.Name, "Category": s.Category,
-			})
+			item, err := stockItem(pk, s)
+			if err != nil {
+				return err
+			}
 			puts[i] = types.WriteRequest{PutRequest: &types.PutRequest{Item: item}}
 		}
 		if err := d.batchWrite(ctx, puts); err != nil {

@@ -306,6 +306,7 @@ func LoadPrompt() (string, error) {
 
 // StockFundamentals holds the pre-calculated data for a single stock.
 type StockFundamentals struct {
+	CompanyProfile   *models.CompanyProfile   `json:"company_profile,omitempty"`
 	Evaluation       *models.Evaluation       `json:"evaluation,omitempty"`
 	FinancialQuality *models.FinancialQuality `json:"financial_quality,omitempty"`
 	RSI              float64                  `json:"rsi,omitempty"`
@@ -353,6 +354,7 @@ func SaveFundamentals(results []*models.StockResult, signals map[string][2]strin
 			continue
 		}
 		f := StockFundamentals{
+			CompanyProfile:   r.CompanyProfile,
 			Evaluation:       r.Evaluation,
 			FinancialQuality: r.FinancialQuality,
 			RSI:              r.RSI,

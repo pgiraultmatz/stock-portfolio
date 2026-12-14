@@ -7,20 +7,55 @@ import (
 	"strings"
 	"time"
 
+	"stock-portfolio/internal/decisions"
 	"stock-portfolio/internal/models"
 	"stock-portfolio/internal/technicalalerts"
 )
 
 type RankingOptions struct {
+	Rotation      decisions.Rotation
 	Changes       map[string]ChangeSummary
 	DigestSignals map[string]multiTickerGroup
 	Previous      *SectionHistory
 	Evaluations   map[string]models.Evaluation
+	EntryTimings  map[string]decisions.EntryTiming
+	ExitTimings   map[string]decisions.ExitTiming
 	Stocks        []models.Stock
 	Limit         int
 	Now           time.Time
 	Financials    map[string]FinancialContext
 	FinancialsAt  time.Time
+}
+
+// Only digests with a position review partition the universe. Use the configured
+// ticker, even when an alert lacks ownership data or a position has no verdict.
+func (o RankingOptions) positionTickers() map[string]bool {
+	if o.Evaluations == nil || o.ExitTimings == nil {
+		return nil
+	}
+	held := make(map[string]bool, len(o.ExitTimings))
+	for _, stock := range o.Stocks {
+		if stock.IsInPortfolio() {
+			held[stock.Ticker] = true
+		}
+	}
+	return held
+}
+
+// Filter before applying any ranking limit, without changing the shared input.
+func (o RankingOptions) watchlist() RankingOptions {
+	held := o.positionTickers()
+	if len(held) == 0 {
+		return o
+	}
+	stocks := make([]models.Stock, 0, len(o.Stocks)-len(held))
+	for _, stock := range o.Stocks {
+		if !held[stock.Ticker] {
+			stocks = append(stocks, stock)
+		}
+	}
+	o.Stocks = stocks
+	return o
 }
 
 func rankingOptions(options []RankingOptions) RankingOptions {
@@ -217,7 +252,7 @@ func writeTopSectionMulti(sb *strings.Builder, groups []multiTickerGroup, option
 		return
 	}
 	buys, sells := rankDecisions(groups, options)
-	sb.WriteString("<h3>Priorités à examiner</h3>\n<table class=\"top-picks\">\n")
+	sb.WriteString("<h2 id=\"priorites\">Priorités à examiner</h2>\n<table class=\"top-picks\">\n")
 	fmt.Fprintf(sb, "<tr><th>Top %d achats / renforcements</th><th>Top %d allègements / ventes</th></tr><tr><td>", options.Limit, options.Limit)
 	writeTopList(sb, buys, "bullish")
 	sb.WriteString("</td><td>")

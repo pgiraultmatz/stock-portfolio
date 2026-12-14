@@ -2859,6 +2859,18 @@ function stockPriorityHTML(ticker) {
   return parts.join('');
 }
 
+function positionWeightHTML(s) {
+  if (s.inPortfolio === false) return '';
+  const field = (key, label) => `<label>${label}
+    <input type="number" inputmode="decimal" min="0" max="100" step="any" placeholder="—"
+      data-weight="${key}" value="${esc(s[key])}" aria-label="${label} for ${esc(s.ticker)}"> %</label>`;
+  return `<div class="position-weight" data-weight-ticker="${esc(s.ticker)}">
+    ${field('weightPct', 'Portfolio weight')}${field('maxWeightPct', 'Personal limit')}
+    <span>Optional · Portfolio tracking only</span>
+    <strong role="status" ${s.maxWeightPct > 0 && s.weightPct > s.maxWeightPct ? '' : 'hidden'}>Above limit</strong>
+  </div>`;
+}
+
 function stockRowHTML(s) {
   const expanded = expandedStocks.has(s.ticker);
   const inPortfolio = s.inPortfolio !== false;
@@ -2882,6 +2894,7 @@ function stockRowHTML(s) {
 </div>
 <div class="stock-detail${expanded ? ' expanded' : ''}" data-detail-ticker="${esc(s.ticker)}">
   ${evaluationDetailsHTML(metrics[s.ticker]?.evaluation)}
+  ${positionWeightHTML(s)}
   <textarea class="stock-note-input" aria-label="Notes on ${esc(s.ticker)}" data-note-ticker="${esc(s.ticker)}" placeholder="Add a note about this stock — thesis, key risks, why you're holding…" rows="1">${esc(s.note || '')}</textarea>
   ${metricsRowHTML(s.ticker)}
 </div>
@@ -2984,6 +2997,7 @@ function togglePortfolio(ticker) {
   const s = portfolio.stocks.find(s => s.ticker === ticker);
   if (!s) return;
   s.inPortfolio = s.inPortfolio === false ? true : false;
+  if (!s.inPortfolio) delete s.weightPct;
   setDirty(true);
   render();
 }
@@ -3034,6 +3048,22 @@ function copyReminderPrompt(btn) {
 
 function bindPortfolioEvents() {
   const el = document.getElementById('portfolio');
+
+  el.querySelectorAll('[data-weight-ticker]').forEach(group => {
+    const stock = portfolio.stocks.find(s => s.ticker === group.dataset.weightTicker);
+    group.addEventListener('input', event => {
+      const input = event.target;
+      if (!stock || !input.dataset.weight) return;
+      if (!input.validity.valid) {
+        input.reportValidity();
+        return;
+      }
+      if (input.valueAsNumber > 0) stock[input.dataset.weight] = input.valueAsNumber;
+      else delete stock[input.dataset.weight];
+      group.querySelector('strong').hidden = !(stock.maxWeightPct > 0 && stock.weightPct > stock.maxWeightPct);
+      setDirty(true);
+    });
+  });
 
   // Inline description fields
   el.querySelectorAll('.cat-desc-input[data-desc-cat]').forEach(ta => {
@@ -3459,6 +3489,12 @@ function startCategoryRename(span) {
 
 async function saveToGist() {
   if (saving || !dirty) return;
+  const invalid = document.querySelector('.position-weight input:invalid');
+  if (invalid) {
+    toast('err', 'Check the weight and limit for ' + invalid.closest('[data-weight-ticker]').dataset.weightTicker + ' (0–100%).');
+    invalid.reportValidity();
+    return;
+  }
   saving = true;
   setDirty(false);
   try {

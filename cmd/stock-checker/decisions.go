@@ -18,6 +18,10 @@ type decisionSnapshot struct {
 	Daily, Weekly map[string]technicalalerts.Series
 }
 
+func decisionSeries(s technicalalerts.Series) decisions.Series {
+	return decisions.Series{Candles: s.Candles, Timezone: s.Timezone, SessionEnd: s.SessionEnd}
+}
+
 type decisionSources struct {
 	series    func(context.Context, string, technicalalerts.Timeframe) (technicalalerts.Series, error)
 	valuation func(context.Context, string) (yahoo.ValuationData, error)
@@ -63,6 +67,9 @@ func collectDecisionData(ctx context.Context, cfg *config.Config, seeds []*model
 				if r == nil {
 					r = &models.StockResult{Stock: stock}
 				}
+				if cache != nil && cache.Stocks[stock.Ticker].CompanyProfile != nil {
+					r.CompanyProfile = cache.Stocks[stock.Ticker].CompanyProfile
+				}
 				d, de := source.series(ctx, stock.Ticker, technicalalerts.Daily)
 				w, we := source.series(ctx, stock.Ticker, technicalalerts.Weekly)
 				if de != nil {
@@ -107,7 +114,7 @@ func collectDecisionData(ctx context.Context, cfg *config.Config, seeds []*model
 						}
 					}
 				}
-				input := decisions.Input{QuoteType: kind, Daily: decisions.Series{Candles: d.Candles, Timezone: d.Timezone, SessionEnd: d.SessionEnd}, Weekly: decisions.Series{Candles: w.Candles, Timezone: w.Timezone, SessionEnd: w.SessionEnd}, TargetPrice: r.TargetPrice, PEG: r.PEGRatio, PSG: r.PSGRatio, EVGP: r.EVGrossProfit, Quality: r.FinancialQuality, Earnings: r.NextEarningsDate}
+				input := decisions.Input{QuoteType: kind, Daily: decisionSeries(d), Weekly: decisionSeries(w), TargetPrice: r.TargetPrice, PEG: r.PEGRatio, PSG: r.PSGRatio, EVGP: r.EVGrossProfit, Quality: r.FinancialQuality, Earnings: r.NextEarningsDate}
 				mu.Lock()
 				out.Results = append(out.Results, r)
 				out.Daily[stock.Ticker] = d
