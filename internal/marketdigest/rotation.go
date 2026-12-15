@@ -74,7 +74,6 @@ func rotationText(r decisions.Rotation) (title, explanation, color string) {
 func writeRotation(sb *strings.Builder, o RankingOptions) {
 	r := o.Rotation
 	if r.State == decisions.RotationUnavailable {
-		sb.WriteString(`<div class="rotation muted">Indisponible</div>`)
 		return
 	}
 	title, explanation, color := rotationText(r)

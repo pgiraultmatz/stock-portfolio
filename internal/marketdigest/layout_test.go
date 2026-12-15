@@ -1,7 +1,6 @@
 package marketdigest
 
 import (
-	"regexp"
 	"strings"
 	"testing"
 	"time"
@@ -11,7 +10,7 @@ import (
 	"stock-portfolio/internal/technicalalerts"
 )
 
-func TestDigestNavigationMatchesVisibleSections(t *testing.T) {
+func TestDigestUsesFullWidthEmailLayout(t *testing.T) {
 	watch := false
 	stock := models.Stock{Ticker: "WATCH", InPortfolio: &watch, Name: "Fund ETF", Category: "ETFs"}
 	o := RankingOptions{
@@ -22,32 +21,26 @@ func TestDigestNavigationMatchesVisibleSections(t *testing.T) {
 	}
 	technical := []technicalalerts.Alert{{Stock: stock, Label: "EMA50 reclaim"}}
 	h := GenerateMultiTimeframeReportWithChanges(nil, technical, nil, nil, 1.5, 3, nil, nil, o)
-	for _, want := range []string{"11 décembre 2026", "Quotidien et hebdomadaire", ">HOLD<", "Fund ETF</small>", "@media", "EMA50 reprise"} {
+	for _, want := range []string{"Market Signal Digest - 11/12/2026</h1>", "1 catégorie · 1 titre", "Jour · 0 divergence", "Semaine · 0 divergence", ">HOLD<", "Fund ETF</small>", "@media", "EMA50 reprise"} {
 		if !strings.Contains(h, want) {
 			t.Errorf("missing %q", want)
 		}
 	}
-	for _, id := range []string{"haut", "positions", "priorites", "replis", "technique"} {
-		if !strings.Contains(h, `href="#`+id+`"`) {
-			t.Errorf("missing link to %s", id)
+	for _, want := range []string{`class="holdings" width="100%"`, `class="rankings" width="100%"`, `class="picks-buy" width="50%"`, `class="picks-sell" width="50%"`, `align="right" class="score"`} {
+		if !strings.Contains(h, want) {
+			t.Errorf("missing email layout attribute %s", want)
 		}
 	}
-	if strings.Contains(h, "#pos-") || strings.Contains(h, `class="summary"`) {
-		t.Error("unexpected position summary or action links")
+	for _, unwanted := range []string{`class="mast"`, `class="jump"`, `class="summary"`, `<details`, "max-width:1020px", "position:sticky", ":nth-child", ":first-child", "float:right"} {
+		if strings.Contains(h, unwanted) {
+			t.Errorf("unexpected layout dependency %s", unwanted)
+		}
 	}
 	o.Stocks = o.Stocks[:2]
 	onlyHeld := GenerateReportWithCategoryOrder(nil, nil, "daily", 1.5, nil, o)
 	for _, id := range []string{"priorites", "replis", "technique"} {
-		if strings.Contains(onlyHeld, `href="#`+id+`"`) {
-			t.Errorf("redundant link to %s", id)
-		}
-	}
-	links := regexp.MustCompile(`href="#([^"]+)"`)
-	for _, report := range []string{h, onlyHeld, GenerateReport(nil, technical, "weekly", 3)} {
-		for _, link := range links.FindAllStringSubmatch(report, -1) {
-			if strings.Count(report, `id="`+link[1]+`"`) != 1 {
-				t.Errorf("missing or ambiguous link target %s", link[1])
-			}
+		if strings.Contains(onlyHeld, `id="`+id+`"`) {
+			t.Errorf("redundant section %s", id)
 		}
 	}
 }

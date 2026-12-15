@@ -71,7 +71,7 @@ func TestRotationWatchlistIndependentOfRankAndEarnings(t *testing.T) {
 		_, after, found := strings.Cut(report, prefix)
 		badge, _, closed := strings.Cut(after, "</span>")
 		if !found || !closed || !strings.HasSuffix(badge, ">WAIT EARNINGS · 06/11") ||
-			strings.Count(report, prefix+badge+"</span>") != 3 || strings.Count(report, "WAIT EARNINGS") != 3 {
+			strings.Count(report, prefix+badge+"</span>") != 2 || strings.Count(report, "WAIT EARNINGS") != 2 {
 			t.Errorf("%s: inconsistent earnings badges", tf)
 		}
 	}
@@ -87,7 +87,7 @@ func TestRotationWatchlistIndependentOfRankAndEarnings(t *testing.T) {
 	sb.Reset()
 	o.Rotation = decisions.Rotation{}
 	writeRotation(&sb, o)
-	if sb.String() != `<div class="rotation muted">Indisponible</div>` {
+	if sb.Len() != 0 {
 		t.Fatal(sb.String())
 	}
 }

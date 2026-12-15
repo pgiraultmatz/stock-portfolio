@@ -67,10 +67,9 @@ five. The separate **Suivi des positions** section covers all held equities
 and ETFs regardless of rank. See [position reviews](#position-reviews-in-the-market-signal-digest).
 
 The GitHub Actions workflow uses the complete HTML digest as the email body
-and uploads that same file as the report artifact. Each holding has one row
-with its swing score, entry verdict, position decision, reason and support
-level when available. Open a decision in a browser to see the financial and
-technical indicators.
+and uploads that same file as the report artifact. The portfolio table
+groups tickers by status. Entry timing, scores and indicators appear in
+the separate watchlist rankings.
 
 ```bash
 go run ./cmd/stock-checker -check-market-digest -market-digest-timeframe both -market-digest-top 5
@@ -442,15 +441,11 @@ These descriptive rules leave individual verdicts and swing ranks unchanged.
 #### Position reviews in the Market Signal Digest
 
 The daily, weekly and combined reports show **Suivi des positions** above the
-rankings. Each holding appears once. The digest lists
-positions from most to least favorable (REINFORCE, HOLD, MONITOR, TRIM,
-REDUCE, EXIT). Unavailable decisions appear last. Within a decision, higher
-swing scores come first, missing scores come last and tied scores are sorted
-by ticker.
-Each row gives the entry assessment and the decision for someone already
-holding the instrument. BUY candidates use the entry timing rules below.
-Other eligible tickers show **Attendre** or **Pas d’achat** according to
-the swing direction, with the earnings warning taking precedence.
+rankings. Each held ticker appears once, grouped by position status in this
+order (REINFORCE, HOLD, WATCH, TRIM, REDUCE, EXIT). WATCH is the display
+label for MONITOR. Unavailable decisions appear last. Within a group, higher
+swing scores come first, missing scores come last and ties are sorted by
+ticker. Only the status and tickers appear in each row.
 An omitted `inPortfolio` means held. Explicit `false` excludes a ticker from
 the review. The position decision never changes the score, buy timing,
 saved evaluation or daily report. Reviews require the same closed daily data
@@ -476,8 +471,8 @@ Both measures exclude the signal bar.
    volume during a rise and rising volatility can add evidence when momentum
    weakens. **HOLD** covers other valid closes.
 
-The second step combines this alert with equity fundamentals. Each decision
-shows the supporting technical evidence. ETFs retain their technical indication. These experimental rules never place orders.
+The second step combines this alert with equity fundamentals.
+ETFs retain their technical indication. These experimental rules never place orders.
 
 - Financial evidence must match the evaluated close and use company data
   collected within 24 hours. This is the retrieval time, not the reporting
@@ -488,7 +483,7 @@ shows the supporting technical evidence. ETFs retain their technical indication.
   quality measures, net margin and operating cash flow are positive, valuation
   is at least neutral, support holds and there is no distribution. A support
   broken yesterday and still unrecovered also prevents this override. These
-  positions stay in the detailed table with a level to reassess.
+  positions appear in the HOLD group.
 - **EXIT** on an equity requires the technical EXIT alert, a lost support
   and negative operating quality together with a net loss, nonpositive
   operating cash flow or unfavorable valuation. Other unresolved technical

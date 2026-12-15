@@ -61,14 +61,15 @@ func GenerateReportWithCategoryOrder(divergences []divergencealerts.Alert, techn
 	categories := groupByCategory(groups, categoryOrder)
 
 	var sb strings.Builder
-	writeDigestHeader(&sb, opts, timeframe, len(groups) > 0)
-	writeTopSection(&sb, groups, timeframe, opts)
-
 	period := "Jour"
 	if timeframe == "weekly" {
 		period = "Semaine"
 	}
-	writeTechnicalHeader(&sb, len(categories), len(groups), alertStats{period, len(divergences), len(technical), emaThreshold})
+	writeDigestHeader(&sb, opts, len(categories), len(groups), alertStats{period, len(divergences), len(technical), emaThreshold})
+	writeTopSection(&sb, groups, timeframe, opts)
+	if len(categories) > 0 {
+		sb.WriteString(`<h2 id="technique">Signaux techniques</h2>`)
+	}
 	for _, category := range categories {
 		writeCategorySection(&sb, category)
 	}
@@ -134,14 +135,16 @@ func GenerateMultiTimeframeReportWithChanges(dailyDivergences []divergencealerts
 	categories := groupMultiByCategory(groups, categoryOrder)
 
 	var sb strings.Builder
-	writeDigestHeader(&sb, opts, "both", len(groups) > 0)
 	if changes != nil {
 		opts.Changes = changes
 	}
-	writeTopSectionMulti(&sb, groups, opts)
-	writeTechnicalHeader(&sb, len(categories), len(groups),
+	writeDigestHeader(&sb, opts, len(categories), len(groups),
 		alertStats{"Jour", len(dailyDivergences), len(dailyTechnical), dailyEMAThreshold},
 		alertStats{"Semaine", len(weeklyDivergences), len(weeklyTechnical), weeklyEMAThreshold})
+	writeTopSectionMulti(&sb, groups, opts)
+	if len(categories) > 0 {
+		sb.WriteString(`<h2 id="technique">Signaux techniques</h2>`)
+	}
 	for _, category := range categories {
 		writeCategorySectionMulti(&sb, category)
 	}

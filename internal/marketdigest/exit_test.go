@@ -118,10 +118,10 @@ func TestPositionReviewAllModes(t *testing.T) {
 			}
 			_, part, ok := strings.Cut(h, `<section class="position-review">`)
 			review, rest, end := strings.Cut(part, "</section>")
-			if !ok || !end || strings.Contains(review, "Poids") || strings.Contains(review, "Plafond") || strings.Contains(review, "WATCH") || strings.Contains(review, "<unsafe>") || strings.Index(review, "<strong>OWN</strong>") >= strings.Index(review, "<strong>WAIT</strong>") {
+			if !ok || !end || strings.Contains(review, "Poids") || strings.Contains(review, "Plafond") || strings.Contains(review, "<strong>WATCH</strong>") || strings.Contains(review, "<unsafe>") || strings.Index(review, "<strong>OWN</strong>") >= strings.Index(review, "<strong>WAIT</strong>") {
 				t.Fatal("invalid ordering or membership", review)
 			}
-			for _, want := range []string{"Suivi des positions", "· 5", "Indisponible", ">MONITOR<", "A&amp;B", "QUIET", "price &lt;unsafe&gt;", "EMA50 105.72", "Support 20 j 90.00", ">EXIT<"} {
+			for _, want := range []string{"Suivi des positions", "· 5", "Indisponible", ">WATCH<", "A&amp;B", "QUIET", ">EXIT<"} {
 				if strings.Count(review, want) != 1 {
 					t.Errorf("missing or duplicate %s", want)
 				}
@@ -129,7 +129,7 @@ func TestPositionReviewAllModes(t *testing.T) {
 			if strings.Contains(review, "Cours ") || strings.Contains(review, "117.58") || strings.Contains(review, "REINFORCE ·") {
 				t.Fatal("unexpected price or count in positions")
 			}
-			if !strings.Contains(review, "WAIT PULLBACK") || strings.Contains(rest, "WAIT PULLBACK") || strings.Contains(rest, "MONITOR") ||
+			if strings.Contains(review, "WAIT PULLBACK") || strings.Contains(rest, "WAIT PULLBACK") || strings.Contains(rest, "MONITOR") ||
 				strings.Contains(rest, ">REDUCE<") || !strings.Contains(rest, "Watchlist hors portefeuille") || !strings.Contains(rest, "WATCH — SELL") {
 				t.Fatal("incorrect watchlist or position badges")
 			}
@@ -170,56 +170,61 @@ func TestPositionOrderAndCompactRows(t *testing.T) {
 	var full strings.Builder
 	writePositions(&full, o)
 	report := full.String()
-	for action := range exitStyles {
-		if strings.Contains(report, action+" · ") {
-			t.Errorf("unexpected count for %s", action)
-		}
+	// Each non-empty status has one row. Scores stay implicit in the ticker order.
+	want := []struct {
+		label   string
+		tickers []string
+	}{
+		{"REINFORCE", []string{"ADD"}},
+		{"HOLD", []string{"COHR", "DELL"}},
+		{"WATCH", []string{"MU"}},
+		{"TRIM", []string{"LIGHTEN"}},
+		{"REDUCE", []string{"AAA", "BBB", "MISSING"}},
+		{"EXIT", []string{"APLD"}},
 	}
-	for _, ticker := range []string{"ADD", "COHR", "DELL", "MU", "LIGHTEN", "AAA", "BBB", "MISSING", "APLD"} {
-		_, rest, ok := strings.Cut(report, ">"+ticker+"<")
-		if !ok {
-			t.Fatalf("missing or misplaced %s", ticker)
+	if strings.Count(report, "<tr>") != len(want) {
+		t.Fatal("expected one row per non-empty status")
+	}
+	for _, group := range want {
+		row, rest, ok := strings.Cut(report, "</tr>")
+		if !ok || !strings.Contains(row, ">"+group.label+"</span>") || strings.Count(row, "<strong>") != len(group.tickers) {
+			t.Fatalf("incorrect row for %s: %s", group.label, row)
 		}
-		row, remaining, _ := strings.Cut(rest, "</tr>")
-		report = remaining
-		visible, _, _ := strings.Cut(row, "</summary>")
-		if strings.Contains(visible, "10.66") || strings.Contains(visible, "276.75") || strings.Contains(visible, "<br") {
-			t.Errorf("unexpected detail in %s row", ticker)
-		}
-		switch ticker {
-		case "COHR":
-			if !strings.Contains(visible, "+4.7/10") || !strings.Contains(visible, "WATCH BREAKOUT") || !strings.Contains(visible, ">HOLD<") {
-				t.Error("incomplete COHR row")
-			}
-		case "APLD":
-			for _, want := range []string{"-7.2/10", "Pas d’achat", ">EXIT<", "Fondamentaux fragiles · Support rompu à 10.78"} {
-				if !strings.Contains(visible, want) {
-					t.Errorf("missing %s in APLD row", want)
-				}
+		report = rest
+		for _, ticker := range group.tickers {
+			_, row, ok = strings.Cut(row, "<strong>"+ticker+"</strong>")
+			if !ok {
+				t.Fatalf("missing or misplaced %s in %s", ticker, group.label)
 			}
 		}
 	}
 }
 
-func TestPositionIndicatorsStayInDetails(t *testing.T) {
+func TestPositionReviewShowsOnlyStatusesAndTickers(t *testing.T) {
 	o := RankingOptions{
-		Stocks:      []models.Stock{{Ticker: "ORCL"}},
-		Evaluations: map[string]models.Evaluation{},
+		Stocks: []models.Stock{{Ticker: "MU"}, {Ticker: "MU"}, {Ticker: "ORCL"}, {Ticker: "MISSING"}},
+		Evaluations: map[string]models.Evaluation{
+			"MU": {Version: models.EvaluationVersion, Eligible: true, Signal: "BUY", Score: 6},
+		},
+		EntryTimings: map[string]decisions.EntryTiming{
+			"MU": {Action: decisions.WatchBreakout, Level: 788.20, Reason: "EMA50 à reconquérir"},
+		},
 		ExitTimings: map[string]decisions.ExitTiming{
-			"ORCL": {Action: decisions.Reduce, TechnicalAction: decisions.Exit, Headline: "Deux clôtures sous l’EMA50", Reason: "Deux clôtures sous l’EMA50 · RSI 37 · MACD sous son signal", Rationale: "Tendance dégradée, sans confirmation suffisante pour une sortie.", Financials: "Fondamentaux +2.2/4 · Qualité opérationnelle +0.7/2", Price: 97.18, EMA20: 106.37, EMA50: 118.23, Support: 92.27},
+			"MU":   {Action: decisions.ExitHold, Headline: "Seuils de réduction non atteints", Support: 548.13, EMA20: 724.42, EMA50: 788.20},
+			"ORCL": {Action: decisions.Reduce, Reason: "RSI 37", Rationale: "Tendance dégradée", Financials: "Fondamentaux +2.2/4"},
 		},
 	}
-	full := GenerateMultiTimeframeReportWithChanges(nil, nil, nil, nil, 1.5, 3, nil, nil, o)
-	_, row, _ := strings.Cut(full, "<strong>ORCL</strong>")
-	row, _, _ = strings.Cut(row, "</tr>")
-	_, details, ok := strings.Cut(row, "<details><summary>")
-	summary, evidence, closed := strings.Cut(details, "</summary>")
-	if !ok || !closed || !strings.Contains(summary, ">REDUCE<") || !strings.Contains(summary, "Support 92.27") {
-		t.Fatal("missing compact position summary")
+	var sb strings.Builder
+	writePositions(&sb, o)
+	h := sb.String()
+	for _, want := range []string{"<strong>MU</strong>", "<strong>ORCL</strong>", "<strong>MISSING</strong>", ">HOLD<", ">REDUCE<", "Indisponible"} {
+		if strings.Count(h, want) != 1 {
+			t.Errorf("missing or duplicate %s", want)
+		}
 	}
-	for _, s := range []string{"RSI 37", "MACD", "Tendance dégradée", "Qualité opérationnelle", "EMA20 106.37"} {
-		if strings.Contains(summary, s) || !strings.Contains(evidence, s) {
-			t.Errorf("misplaced or lost evidence %q", s)
+	for _, unwanted := range []string{"<details", "<summary", "Cliqu", "Entrée", "Score", "/10", "BUY", "WATCH", "REINFORCE", "EXIT", "MONITOR", "Fondamentaux", "RSI", "EMA", "Seuils", "Support", "548.13", "788.20", "Tendance"} {
+		if strings.Contains(h, unwanted) {
+			t.Errorf("unexpected position detail %q", unwanted)
 		}
 	}
 }
@@ -258,7 +263,7 @@ func TestPositionReviewKeepsChangedHoldsVisible(t *testing.T) {
 			if !found {
 				t.Fatal("missing position review")
 			}
-			for _, v := range []string{">Attendre</span>", "+1.0/10", "Qualité &lt;test&gt;", "Support &amp; marges", "clôture sous 265.00", ">REINFORCE<", "<strong>C</strong>", "<strong>A</strong>"} {
+			for _, v := range []string{">HOLD<", ">REINFORCE<", "<strong>C</strong>", "<strong>A</strong>"} {
 				if strings.Count(review, v) != 1 {
 					t.Errorf("expected one occurrence of %q", v)
 				}
@@ -270,7 +275,7 @@ func TestPositionReviewKeepsChangedHoldsVisible(t *testing.T) {
 	}
 }
 
-func TestHoldingReviewIgnoresWeightsAndSeparatesEntryFromPosition(t *testing.T) {
+func TestHoldingReviewIgnoresWeightsAndEntrySignals(t *testing.T) {
 	o := RankingOptions{
 		Stocks: []models.Stock{{Ticker: "A"}, {Ticker: "B"}, {Ticker: "C"}},
 		Evaluations: map[string]models.Evaluation{
@@ -288,12 +293,12 @@ func TestHoldingReviewIgnoresWeightsAndSeparatesEntryFromPosition(t *testing.T) 
 	}
 	render := func() string { var b strings.Builder; writePositions(&b, o); return b.String() }
 	h := render()
-	for _, want := range []string{"WAIT EARNINGS", ">MONITOR<", "WATCH BREAKOUT", "276.75", ">HOLD<", ">Pas d’achat</span>", ">TRIM<"} {
+	for _, want := range []string{">WATCH<", ">HOLD<", ">TRIM<"} {
 		if !strings.Contains(h, want) {
 			t.Errorf("missing %s", want)
 		}
 	}
-	for _, forbidden := range []string{"hidden by earnings", "prix de revient", "Poids", "Plafond", "en gain", "Perte nette", "PROTECT GAINS", "TAKE PARTIAL PROFITS"} {
+	for _, forbidden := range []string{"WAIT EARNINGS", "MONITOR", "WATCH BREAKOUT", "276.75", "Pas d’achat", "hidden by earnings", "prix de revient", "Poids", "Plafond", "en gain", "Perte nette", "PROTECT GAINS", "TAKE PARTIAL PROFITS"} {
 		if strings.Contains(h, forbidden) {
 			t.Errorf("unexpected %s", forbidden)
 		}

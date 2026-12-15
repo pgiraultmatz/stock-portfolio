@@ -189,9 +189,9 @@ func writeEvaluationTopSection(sb *strings.Builder, all RankingOptions) {
 		sb.WriteString(` <span class="cat-count">· Watchlist hors portefeuille</span>`)
 	}
 	sb.WriteString(`</h2><p class="muted">Le score couvre plusieurs semaines à plusieurs mois. Le signal d’entrée porte sur la dernière clôture.</p>`)
-	fmt.Fprintf(sb, `<table role="presentation" class="rankings"><tr><td><h3 class="bullish">Top %d achats à étudier</h3>`, limit)
+	fmt.Fprintf(sb, `<table role="presentation" class="rankings" width="100%%" cellspacing="0" cellpadding="0"><tr><td class="picks-buy" width="50%%" valign="top"><h3 class="bullish">↗ Top %d achats à étudier</h3>`, limit)
 	writeEvaluationList(sb, attach(markNewPicks(buys, options.Previous, sectionBuys)), true)
-	fmt.Fprintf(sb, `</td><td><h3 class="bearish">Top %d signaux baissiers</h3>`, limit)
+	fmt.Fprintf(sb, `</td><td class="picks-sell" width="50%%" valign="top"><h3 class="bearish">↘ Top %d signaux baissiers</h3>`, limit)
 	writeEvaluationList(sb, attach(markNewPicks(sells, options.Previous, sectionSells)), false)
 	sb.WriteString("</td></tr></table>")
 	writeHeatingUp(sb, options)
@@ -225,7 +225,7 @@ func writeEvaluationList(sb *strings.Builder, picks []evaluationPick, buy bool) 
 			card = "new-entry"
 		}
 		fmt.Fprintf(sb, `<li class="%s"><div class="%s">`, class, card)
-		writeScore(sb, e.Score)
+		sb.WriteString(`<table role="presentation" class="card-head" width="100%" cellspacing="0" cellpadding="0"><tr><td>`)
 		fmt.Fprintf(sb, "<strong>%s", html.EscapeString(p.stock.Ticker))
 		if !p.showEntry {
 			sb.WriteString(" — " + html.EscapeString(e.Signal))
@@ -238,7 +238,7 @@ func writeEvaluationList(sb *strings.Builder, picks []evaluationPick, buy bool) 
 			// Inherit the ticker/signal color in every section, including email clients.
 			fmt.Fprintf(sb, ` <span class="rank-change" title="Rang %d → %d" aria-label="Rang %d → %d">%s %d</span>`, p.previousRank, rank, p.previousRank, rank, arrow, places)
 		}
-		sb.WriteString("</strong>")
+		fmt.Fprintf(sb, `</strong></td><td align="right" class="score" style="white-space:nowrap">Score %+.1f/10</td></tr></table>`, e.Score)
 		info := make([]string, 0, 3)
 		name, category := strings.TrimSpace(p.stock.Name), strings.TrimSpace(p.stock.Category)
 		if name != "" {

@@ -20,10 +20,6 @@ func entryPrice(v float64) string {
 
 func entryColors(action string) (string, string) {
 	switch action {
-	case "Pas d’achat":
-		return "#edf1f6", "#435972"
-	case "Attendre":
-		return "#fff4ce", "#795200"
 	case decisions.WaitPullback:
 		return "#fff6d9", "#815600"
 	case decisions.WatchBreakout:
